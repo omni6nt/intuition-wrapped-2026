@@ -1,0 +1,119 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {generateWrapped,graphBudget,walletChapters} from '../app/engine.mjs';
+import {readBondingClaims} from '../app/bonding.mjs';
+import {retrieveWallet} from '../prototypes/blockchain/wallet-engine.mjs';
+
+const address='0x'+'a'.repeat(40), tx='0x'+'b'.repeat(64), term='0x'+'c'.repeat(64);
+const atom={creator_id:address,term_id:term,transaction_hash:tx,created_at:'2026-06-01T00:00:00Z'};
+const key=q=>q.match(/^\{(\w+)\(/)[1];
+const cutoff='2026-12-17T00:00:00Z';
+test('invalid rows reject the entire page',async()=>{
+  const request=async q=>({data:{[key(q)]:key(q)==='atoms'?[atom,{...atom,term_id:'bad'}]:[]}});
+  const state=await retrieveWallet(address,{request,strict:true});
+  assert.equal(state.streams.atoms.status,'invalid_page');
+  assert.deepEqual(state.streams.atoms.rows,[]);
+});
+test('strict provider refuses numeric flow quantities',async()=>{
+  const row={id:tx+'-2',term_id:term,transaction_hash:tx,sender_id:address,receiver_id:address,
+    created_at:atom.created_at,curve_id:'1',assets_after_fees:9007199254740992};
+  const request=async q=>({data:{[key(q)]:key(q)==='deposits'?[row]:[]}});
+  const state=await retrieveWallet(address,{request,strict:true});
+  assert.equal(state.streams.deposits.status,'invalid_page');
+});
+test('strict provider rejects a descending cursor page',async()=>{
+  const request=async q=>({data:{[key(q)]:key(q)==='atoms'?[atom,{...atom,term_id:'0x'+'0'.repeat(64)}]:[]}});
+  const state=await retrieveWallet(address,{request,strict:true});
+  assert.equal(state.streams.atoms.status,'invalid_page');
+});
+test('shared request budget and user abort prevent new calls',async()=>{
+  const signal=new AbortController();
+  let calls=0;
+  const req=graphBudget({signal:signal.signal,maxRequests:1,fetcher:async()=>{
+    calls++;return Response.json({data:{}});
+  }});
+  await req.request('{}');
+  await assert.rejects(req.request('{}'),/budget reached/);
+  signal.abort();await assert.rejects(req.request('{}'));
+  assert.equal(calls,1);
+});
+test('scoped empty and unreachable produce distinct result states',async()=>{
+  const fetcher=async(url,options)=>{
+    const stream=key(JSON.parse(options.body).query);
+    return Response.json({data:{[stream]:[]}});
+  };
+  const empty=await generateWrapped(address,{fetcher});
+  const dead=await generateWrapped(address,{fetcher:async()=>new Response('',{status:429})});
+  assert.equal(empty.status,'empty_in_scope');assert.equal(dead.status,'unavailable');
+  assert.equal(dead.wallet.metrics.atomsCreated,null);
+  assert.ok(walletChapters(dead).every(item=>!item.cards.length));
+});
+test('reward adapter accepts only exact current-era claimant logs',async()=>{
+  const row={address:'0x635bbd1367b66e7b16a21d6e5a63c812ffc00617',
+    topics:['0x9310ccfcb8de723f578a9e4282ea9f521f05ae40dc08f3068dfad528a65ee3c7',
+      '0x'+address.slice(2).padStart(64,'0'),'0x'+address.slice(2).padStart(64,'0')],
+    data:'0x'+(10n**19n).toString(16).padStart(64,'0'),blockNumber:'0xc03a48',timeStamp:'0x6b231000',
+    logIndex:'0x1',transactionHash:tx};
+  const load=async list=>readBondingClaims(address,{cutoff,fetcher:async()=>Response.json({status:'1',result:list})});
+  assert.equal((await load([row])).baseUnits,'10000000000000000000');
+  assert.equal(await load([row,row]),null);
+  assert.equal(await load([{...row,topics:[row.topics[0],term,row.topics[2]]}]),null);
+});
+test('wallet retry resumes prior accepted rows at the exact cursor',async()=>{
+  const original=await retrieveWallet(address,{strict:true,maxPages:1,request:async q=>({data:{[key(q)]:key(q)==='atoms'?[atom]:[]}})});
+  let resumed=false;
+  const input={...atom,term_id:'0x'+'d'.repeat(64)};
+  const request=async q=>{
+    if(!q.startsWith('{atoms'))throw Error('already exhausted streams must remain cached');
+    if(q.includes(term)&&!resumed){resumed=true;return {data:{atoms:[input]}};}
+    return {data:{atoms:[]}};
+  };
+  const final=await retrieveWallet(address,{strict:true,resume:original,request});
+  assert.equal(resumed,true);
+  assert.deepEqual(final.streams.atoms.rows.map(row=>row.term_id),[term,input.term_id]);
+  assert.equal(final.streams.atoms.status,'exhausted');
+});
+test('publication overlay preserves evidence and sourced recurring profiles',async()=>{
+  const get=async p=>JSON.parse(await readFile(new URL(p,import.meta.url),'utf8'));
+  const edition=await get('../data/edition-evidence.json');
+  const original=await get('../data/sources.json');
+  const sourceIds=new Set([...original.records,...edition.sources].map(record=>record.id));
+  for(const row of [...edition.records,...edition.statistics,...edition.contributors]){
+    assert.ok(row.sourceIds.every(id=>sourceIds.has(id)));
+  }
+  assert.ok(edition.contributors.every(row=>row.selectionStatus==='verified_recurring'&&row.sourceIds.length>=2));
+  assert.equal(new Set(edition.contributors.map(row=>row.id)).size,edition.contributors.length);
+  assert.ok(edition.statistics.every(row=>row.coverage==='partial'&&row.unit==='rows'&&row.endExclusive===cutoff));
+});
+test('strict resumed pagination stops at the 1200-row history cap',async()=>{
+  const terms=Array.from({length:1201},(_,i)=>({...atom,term_id:'0x'+String(i).padStart(64,'0')}));
+  const rows=terms.slice(0,1198);
+  const prior={address,cutoff,streams:{
+    atoms:{rows,status:'page_cap',pages:12,cursor:rows.at(-1).term_id},
+    triples:{rows:[],status:'exhausted',pages:1},
+    deposits:{rows:[],status:'exhausted',pages:1},
+    redemptions:{rows:[],status:'exhausted',pages:1},
+  }};
+  let calls=0;
+  const state=await retrieveWallet(address,{strict:true,resume:prior,request:async q=>{
+    calls++;
+    assert.match(q,/limit:2/);
+    return {data:{atoms:terms.slice(1198,1200)}};
+  }});
+  assert.equal(calls,1);
+  assert.equal(state.streams.atoms.rows.length,1200);
+  assert.equal(state.streams.atoms.status,'history_cap');
+});
+test('an incomplete zero quantity does not become an on-chain card',async()=>{
+  const empty=await generateWrapped(address,{fetcher:async(url,options)=>{
+    const stream=key(JSON.parse(options.body).query);
+    return Response.json({data:{[stream]:[]}});
+  }});
+  empty.wallet.streams.deposits.status='page_cap';
+  empty.wallet.metrics.redemptionAssetsBaseUnits=null;
+  assert.equal(empty.wallet.metrics.netDepositBaseUnits,'0');
+  assert.ok(walletChapters(empty).every(chapter=>chapter.id!=='conviction'));
+  empty.wallet.streams.deposits.status='exhausted';
+  assert.ok(walletChapters(empty).some(chapter=>chapter.id==='conviction'));
+});

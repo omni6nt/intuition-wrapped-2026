@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {evaluatePersonality} from '../prototypes/metrics/personality.mjs';
+import {getSocialWrapped} from '../prototypes/social-data/provider.mjs';
+import {shareIntent,nativeImageShare,makeShareSummary} from '../prototypes/sharing/share.mjs';
+const group=metrics=>({coverage:'partial',metrics});
+const cutoff='2026-12-17T00:00:00Z';
+test('one universal collection, independent social pathway',()=>{let r=evaluatePersonality({social:group({documentedConstructivePosts:5,firstQuarterActiveDays:1,activeDays:30})});assert.equal(Object.keys(r.states).length,12);for(const name of ['Architect','Pioneer','Sentinel'])assert.equal(r.states[name],'unlocked');assert.ok(r.unlocked.includes(r.suggestedPrimary));assert.equal(r.evidence.Architect[0].group,'social');});
+test('qualitative paths remain unknown without evidence',()=>{let r=evaluatePersonality({social:group({posts:10000,tags:10000})});assert.equal(r.states.Visionary,'unknown');assert.equal(r.states.Chronicler,'unknown');});
+test('default provider deferred without fake results',async()=>{assert.equal((await getSocialWrapped('@omni6nt',{cutoff})).metrics,null);});
+test('provider failure returns unavailable',async()=>{assert.equal((await getSocialWrapped('omni6nt',{cutoff,provider:{retrieve(){throw Error('offline')}}})).coverage,'unavailable');});
+test('injected synthetic social fixture counts contextual expressions and ignores duplicates',async()=>{const post={id:'1',authorId:'a',createdAt:'2026-01-03T00:00:00Z',observedAt:'2026-01-04T00:00:00Z',visibility:'public',text:'gTRUST 3,3 👁️ @0xIntuition'};const r=await getSocialWrapped('omni6nt',{cutoff,provider:{retrieve:async()=>({authorId:'a',coverage:'complete',posts:[post,post]})}});assert.equal(r.coverage,'partial');assert.equal(r.metrics.posts,1);assert.equal(r.metrics.language.threeThree,1);assert.equal(r.metrics.firstQuarterActiveDays,1);});
+test('share composer encodes text and link',()=>{const u=new URL(shareIntent({text:'3,3 👁️ & TRUST',url:'https://example.com/wrapped'}));assert.equal(u.searchParams.get('text'),'3,3 👁️ & TRUST');assert.equal(u.searchParams.get('url'),'https://example.com/wrapped');assert.throws(()=>shareIntent({text:'x',url:'javascript:alert(1)'}));});
+test('share summary skips incomplete metrics',()=>{const s=makeShareSummary({url:'https://example.com',metrics:[{label:'Unknown',value:'100',coverage:'partial'},{label:'Atoms',value:'10',coverage:'complete'}]});assert.match(s.text,/Atoms: 10/);assert.doesNotMatch(s.text,/Unknown/);});
+test('native sharing unsupported and cancelled states',async()=>{const f={type:'image/png'};assert.equal(await nativeImageShare(f,{navigator:{}}),'unsupported');assert.equal(await nativeImageShare(f,{navigator:{canShare:()=>true,share:async()=>{throw {name:'AbortError'}}}}),'cancelled');});

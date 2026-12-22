@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {retrieveWallet,summarizeWallet,formatTrust} from '../prototypes/blockchain/wallet-engine.mjs';
+const evidence=JSON.parse(readFileSync(new URL('../evidence/indexer-probe.json',import.meta.url),'utf8').replace(/^\ufeff/,''));
+const data=evidence['2026-01-01'].value.data;const address=data.atoms[0].creator_id;
+const hash='0x'+'a'.repeat(64);const row={...data.atoms[0],transaction_hash:hash};
+const streams={atoms:[row],triples:[{...data.triples[0],creator_id:address,transaction_hash:hash}],deposits:[{...data.deposits[0],sender_id:address,transaction_hash:hash,assets_after_fees:'900719925474099312345'}],redemptions:[]};
+function mock(fail=false){const seen=new Set();return async q=>{const n=q.match(/^\{(\w+)\(/)[1];if(fail&&n==='redemptions')throw Error('offline');const batch=seen.has(n)?[]:streams[n];seen.add(n);return {data:{[n]:batch}};};}
+test('synthetic mixed records deduplicate transactions and preserve large amounts',async()=>{const s=summarizeWallet(await retrieveWallet(address,{request:mock()}));assert.equal(s.metrics.uniqueIndexedTransactions,1);assert.equal(s.metrics.atomsCreated,1);assert.equal(s.metrics.triplesCreated,1);assert.equal(s.metrics.netDepositBaseUnits,'900719925474099312345');assert.equal(s.metrics.redemptionAssetsBaseUnits,'0');assert.equal(s.indexedStreamsExhausted,true);assert.equal(s.coverage,'partial');});
+test('failed source is unknown not zero',async()=>{const s=summarizeWallet(await retrieveWallet(address,{request:mock(true)}));assert.equal(s.metrics.redemptionAssetsBaseUnits,null);assert.equal(s.indexedStreamsExhausted,false);});
+test('page cap remains explicit',async()=>{const s=summarizeWallet(await retrieveWallet(address,{request:mock(),maxPages:1}));assert.equal(s.streams.atoms.status,'page_cap');});
+test('duplicate page stops',async()=>{const s=await retrieveWallet(address,{request:async q=>({data:{[q.match(/^\{(\w+)\(/)[1]]:q.startsWith('{atoms(')?[row]:[]}})});assert.equal(s.streams.atoms.status,'invalid_page');});
+test('all failed sources produce unavailable metrics',async()=>{const s=summarizeWallet(await retrieveWallet(address,{request:async()=>{throw Error('offline')}}));assert.equal(s.coverage,'unavailable');assert.equal(s.metrics.uniqueIndexedTransactions,null);});
+test('empty exhausted sources return scoped zero',async()=>{const s=summarizeWallet(await retrieveWallet(address,{request:async q=>({data:{[q.match(/^\{(\w+)\(/)[1]]:[]}})}));assert.equal(s.metrics.atomsCreated,0);assert.equal(s.metrics.activity.activeDays,0);});
+test('exact token display',()=>{assert.equal(formatTrust('900719925474099312345'),'900.719925474099312345');assert.equal(formatTrust('0'),'0');assert.equal(formatTrust(null),null);});
+test('invalid wallet rejected',async()=>assert.rejects(retrieveWallet('no')));
+test('recorded sample amounts and transaction shapes',()=>{assert.equal(data.deposits[0].assets_after_fees,'98750000000000000');assert.equal(formatTrust(data.deposits[0].assets_after_fees),'0.09875');assert.match(data.atoms[0].transaction_hash,/^0x[0-9a-f]{64}$/);});

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "dataset": "sources",
+  "dateCoverage": {
+    "startInclusive": "2026-01-01T00:00:00Z",
+    "endExclusive": "2026-12-17T00:00:00Z"
+  },
+  "provenance": {
+    "asOf": "2026-12-17",
+    "completeness": "partial editorial research; not exhaustive"
+  },
+  "records": [
+    {
+      "id": "admin",
+      "url": "https://medium.com/@0xbilly1/intuition-protocol-admin-safe-migration-338cbaed5af2",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "core",
+      "url": "https://www.docs.intuition.systems/docs/core/releases",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "iid",
+      "url": "https://www.docs.intuition.systems/docs/identifier/conformance",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "beta",
+      "url": "https://portal.intuition.systems/network",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "audit",
+      "url": "https://diligence.security/audits/2026/09/intuition-core-upgrade/",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "migration",
+      "url": "https://www.docs.intuition.systems/docs/get-started/migrate-from-v1",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "release",
+      "url": "https://www.docs.intuition.systems/docs/community/release-notes",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "directory",
+      "url": "https://intuition.box/ecosystem",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "nexura",
+      "url": "https://intuition.box/spotlights/nexura",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "tns",
+      "url": "https://intuition.box/spotlights/tns",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "sofia",
+      "url": "https://intuition.box/spotlights/sofia",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "hive",
+      "url": "https://intuition.box/spotlights/hivemind",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "mcp",
+      "url": "https://intuition.box/spotlights/mcp",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "gov",
+      "url": "https://www.docs.intuition.systems/docs/contracts/governance",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "box",
+      "url": "https://intuition.box/docs",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "missions",
+      "url": "https://intuition.box/missions",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "home",
+      "url": "https://intuition.systems/",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "trust",
+      "url": "https://www.docs.intuition.systems/docs/contracts/trust-bonding",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "ama",
+      "url": "https://research.exilist.io/p/in-the-age-of-ai-what-can-we-trust",
+      "verification": "public-source-reviewed"
+    }
+  ]
+}

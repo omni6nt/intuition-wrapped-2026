@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "dataset": "communities",
+  "dateCoverage": {
+    "startInclusive": "2026-01-01T00:00:00Z",
+    "endExclusive": "2026-12-17T00:00:00Z"
+  },
+  "provenance": {
+    "asOf": "2026-12-17",
+    "completeness": "partial editorial research; not exhaustive"
+  },
+  "records": [
+    {
+      "id": "box",
+      "title": "Intuition Box",
+      "description": "Builder coordination, grants and missions.",
+      "sourceIds": [
+        "box",
+        "missions"
+      ],
+      "verification": "source-supported"
+    },
+    {
+      "id": "nexura",
+      "title": "Nexura",
+      "description": "Community quests and application discovery.",
+      "sourceIds": [
+        "nexura"
+      ],
+      "verification": "source-supported"
+    },
+    {
+      "id": "tns",
+      "title": "TNS",
+      "description": "Naming project; community activity details still require confirmation.",
+      "sourceIds": [
+        "tns"
+      ],
+      "verification": "source-supported"
+    }
+  ]
+}

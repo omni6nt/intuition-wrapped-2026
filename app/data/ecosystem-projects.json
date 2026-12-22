@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "dataset": "ecosystem-projects",
+  "dateCoverage": {
+    "startInclusive": "2026-01-01T00:00:00Z",
+    "endExclusive": "2026-12-17T00:00:00Z"
+  },
+  "provenance": {
+    "asOf": "2026-12-17",
+    "completeness": "partial editorial research; not exhaustive"
+  },
+  "records": [
+    {
+      "id": "hunch",
+      "title": "Hunch",
+      "description": "AI-assisted ideation",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "hourglass",
+      "title": "Hourglass",
+      "description": "Recurring Safe payments",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "collate",
+      "title": "Collate",
+      "description": "Community curation",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "atlas",
+      "title": "Atlas",
+      "description": "Community reputation",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "sofia",
+      "title": "Sofia",
+      "description": "Bookmarking and knowledge curation",
+      "sourceIds": [
+        "directory",
+        "sofia"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": true
+    },
+    {
+      "id": "nexura",
+      "title": "Nexura",
+      "description": "Quests and ecosystem discovery",
+      "sourceIds": [
+        "directory",
+        "nexura"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": true
+    },
+    {
+      "id": "inturank",
+      "title": "IntuRank",
+      "description": "Credibility analytics",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "tns",
+      "title": "TNS",
+      "description": "Human-readable names",
+      "sourceIds": [
+        "directory",
+        "tns"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": true
+    },
+    {
+      "id": "ourglass",
+      "title": "OurGlass",
+      "description": "Recurring Safe payments",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "ontology",
+      "title": "Ontology",
+      "description": "Graph schema exploration",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "graph",
+      "title": "Graph",
+      "description": "Knowledge graph visualization",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "pulse",
+      "title": "Pulse",
+      "description": "Community conviction signals",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "mcp",
+      "title": "MCP Playground",
+      "description": "Agent trust signals",
+      "sourceIds": [
+        "directory",
+        "mcp"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": true
+    },
+    {
+      "id": "caveat",
+      "title": "Caveat Enforcers Registry",
+      "description": "Delegation caveat discovery",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "agentid",
+      "title": "AgentID",
+      "description": "Agent reputation",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "trustnomiks",
+      "title": "TrustNomiks",
+      "description": "Tokenomics claims",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "hive",
+      "title": "Hive Mind",
+      "description": "Browser reputation context",
+      "sourceIds": [
+        "directory",
+        "hive"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": true
+    },
+    {
+      "id": "signal",
+      "title": "Signal Finder",
+      "description": "Staking signal discovery",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "resonance",
+      "title": "Resonance",
+      "description": "Talks and AMA discovery",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "reviews",
+      "title": "Intuition Reviews",
+      "description": "App reviews",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "quiz",
+      "title": "Quiz",
+      "description": "Knowledge quizzes",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "pfp",
+      "title": "PFP Generator",
+      "description": "Profile picture frames",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    },
+    {
+      "id": "banner",
+      "title": "Banner",
+      "description": "Community banner creation",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "listedAsOf": "2026-12-17",
+      "launchDate": null,
+      "annualActivityVerified": false
+    }
+  ]
+}

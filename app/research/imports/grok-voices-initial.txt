@@ -1,0 +1,163 @@
+**A. Executive summary**
+
+Public X activity from 1 January–18 December 2026 reveals a diverse set of Intuition community contributors beyond core team and high-follower accounts. Consistent participants include ambassadors, content creators, educators, regional organizers (notably Nigerian/Naija Vibes), Nexura and TNS builders, and everyday users who post gTRUST / 3,3, complete Portal quests, create educational or creative work, and support the graph. Official recognition includes the September “Best of the Month” initiative rewarding quality contributions (videos, threads, graphics, onboarding). Creative series (animation), tools (ViewPoint), and regional events stand out. Discord activity is only sparsely publicly documented. This directory prioritizes verified public evidence; it is not exhaustive. Follower count was not a primary filter. Confidence levels reflect source strength.
+
+**B. Comprehensive contributor directory**
+
+Each entry includes display name, handle, profile URL, communities, categories, contribution summary, 2026 examples with dates/links, Discord notes (public only), recognitions, and confidence.
+
+- **Real Jolad (CMDAM)** (@RealJolad) — https://x.com/RealJolad  
+  Communities: Intuition Protocol, Nexura-adjacent, Nigerian community.  
+  Categories: The Amplifiers, The Consistent, The Community Builders, The Educators.  
+  Ambassador (@0xIntuition), content writer/creator, consistent gTRUST engagement, app and quest participation, community management style posts. September Best of the Month winner.  
+  Examples: gTRUST replies and community interactions (Dec 2026); recognition posts (Oct 2026).  
+  Recognition: September Best of the Month.  
+  Confidence: High. Sources: Bio + multiple posts including https://x.com/omni6nt/status/2110106710073299329 (congrats list).
+
+- **mendo** (@0x_dropX) — https://x.com/0x_dropX  
+  Communities: Intuition Protocol, Portal quests.  
+  Categories: The Amplifiers, The Consistent, The Educators.  
+  Advocate; regular Portal quest updates and educational posts on staking/signals.  
+  Examples: “What Inspires You” quest post (15 Dec 2026, https://x.com/0x_dropX/status/2133551324029653059); earlier game quest posts.  
+  Recognition: September Best of the Month.  
+  Confidence: High.
+
+- **AlaStor | π²** (@Alastor_Aligned) — https://x.com/Alastor_Aligned  
+  Communities: Intuition Protocol, Intuition Box (Atlas), Portal.  
+  Categories: The Consistent, The Community Builders, The Amplifiers.  
+  Self-described community builder; frequent gTRUST / 3,3, quest completion, Atlas attestations, browser/app usage posts.  
+  Examples: New epoch/quest posts and 3,3 interactions (Dec 2026).  
+  Confidence: High (recent activity strong; multi-month pattern from culture usage).
+
+- **alienbrain** (@Iam_alienbrain) — https://x.com/Iam_alienbrain  
+  Communities: Intuition Protocol.  
+  Categories: The Creatives, The Amplifiers, The Consistent.  
+  Content creator / KOL; video contributions.  
+  Examples: Best of the Month video win announcement (Oct 2026); gTRUST posts.  
+  Recognition: September Best of the Month (Video category).  
+  Confidence: High.
+
+- **omni** (@omni6nt) — https://x.com/omni6nt  
+  Communities: Intuition Protocol, Nexura, TNS-adjacent, ViewPoint.  
+  Categories: The Educators, The Architects, The Consistent, The Rising Voices.  
+  Builder of ViewPoint (TrustBonding intelligence / staking simplifier and analytics); educational threads on utilization, epochs, staking.  
+  Examples: ViewPoint updates and network analytics (Dec 2026, e.g. system utilization across epochs); Nexura integration mentions; Best of the Month.  
+  Recognition: September Best of the Month.  
+  Confidence: High. Tool links and posts support builder status.
+
+- **Twood** (@twood_trust) — https://x.com/twood_trust  
+  Communities: Intuition Protocol.  
+  Categories: The Creatives, The Educators.  
+  Creator of multi-episode “Intuition Animation Series” / “The Story of Intuition” (Chinese/English).  
+  Examples: EP_12 Vision (13 Dec 2026, https://x.com/twood_trust/status/2132119137300476285); EP11 Portal explanation; EP_10 Anniversary (Nov 2026).  
+  Confidence: High (video posts with official engagement).
+
+- **RChris** (@RChrisre) — https://x.com/RChrisre  
+  Communities: Intuition Protocol, Nexura, Nigerian (Naija Vibes).  
+  Categories: The Community Builders, The Connectors, The Amplifiers, The Consistent.  
+  Ambassador; Nexura contributor; organizer of Intuition Naija Vibes (UNIBEN meetup, Nov 2026).  
+  Examples: Meetup recap video; Best of the Month recognition (Oct 2026).  
+  Recognition: September Best of the Month ($25 TRUST).  
+  Confidence: High.
+
+- **Nuel** (@0xxnuel) — https://x.com/0xxnuel  
+  Communities: Intuition Protocol, Nexura.  
+  Categories: The Architects, The Community Builders.  
+  Nexura co-founder/contributor; app user and ecosystem supporter.  
+  Examples: Anniversary posts, app recommendations, Nexura activity.  
+  Confidence: High.
+
+- **Samoris.trust** (@Samoris4) — https://x.com/Samoris4  
+  Communities: Intuition Protocol, TNS.  
+  Categories: The Architects, The Founders (project), The Consistent.  
+  Founder of Trust Name Service (@TNS_trust).  
+  Examples: gTRUST posts, TNS management updates, portal visibility discussions (Nov 2026).  
+  Confidence: High.
+
+- **Jenny2day** (@jencorr23) — https://x.com/jencorr23  
+  Communities: Intuition Protocol.  
+  Categories: The Guardians, The Consistent.  
+  Moderator; community posts.  
+  Recognition: September Best of the Month.  
+  Confidence: Medium-High (bio + recognition).
+
+- **SOURAV** (@ImSourav133) — https://x.com/ImSourav133  
+  Communities: Intuition Protocol.  
+  Categories: The Educators, The Creatives, The Consistent.  
+  Educational series (“Intuition Cats Academy”); meme-style explainers on signals vs. truth.  
+  Examples: Cats Academy posts (Nov 2026); Best of the Month.  
+  Recognition: September Best of the Month.  
+  Confidence: High.
+
+- **anniepro** (@anni3pro) — https://x.com/anni3pro  
+  Communities: Intuition Protocol.  
+  Categories: The Consistent, The Amplifiers.  
+  Content and community engagement.  
+  Recognition: September Best of the Month.  
+  Confidence: Medium-High.
+
+- **Big_damon** (@Bigdamon200) — https://x.com/Bigdamon200  
+  Communities: Nexura, Intuition Protocol.  
+  Categories: The Educators, The Amplifiers.  
+  Educational threads on Nexura as engagement engine; feature feedback.  
+  Examples: Nexura threads (Oct 2026).  
+  Confidence: Medium-High.
+
+Team/core (publicly active, for context): @0xbilly, @calebonchain (Atlas/DAO posts, app updates), @fvngbill, @h0xrus. Categories: Behind the Protocol / The Founders / The Architects. High confidence from bios and posts.
+
+Additional candidates from interactions and culture: Multiple users posting gTRUST / 3,3 in reply threads (e.g., Atlas quest participants). Smaller accounts appear in reply chains and recognition lists.
+
+**C. Verified creative and video contributors**  
+- @twood_trust: Animation series (multiple EPs, high production notes, anniversary special).  
+- @Iam_alienbrain: Video category Best of the Month winner.  
+- @ImSourav133: Illustrated/meme educational series (Cats Academy).  
+- App beta users creating Stacks and content (publicly visible by Nov 2026).
+
+**D. Educational contributors**  
+- @omni6nt: ViewPoint tool + staking/utilization explainers.  
+- @ImSourav133: Cats Academy series clarifying economic signals.  
+- @0x_dropX, @Bigdamon200, @Alastor_Aligned: Quest and protocol how-tos.  
+- @twood_trust: Animated explainers.
+
+**E. Consistent community participants**  
+@RealJolad, @Alastor_Aligned, @0x_dropX, @omni6nt, @Iam_alienbrain, @RChrisre, @jencorr23, @anni3pro — multi-month gTRUST / 3,3 / quest / app activity.
+
+**F. Ecosystem builders**  
+@omni6nt (ViewPoint), @Samoris4 / @TNS_trust, @0xxnuel / Nexura team, Sofia (@0xSofia3) and HiveMind builders (project accounts with community interaction).
+
+**G. Regional community contributors**  
+Nigerian / Naija Vibes: @RChrisre (organizer, UNIBEN meetup Nov 2026 with video recap), @0xxnuel, @RealJolad (language and activity). International: @twood_trust (Chinese-language series), @Alastor_Aligned and others in global threads. Cross-community: Nexura and TNS participants interact with core Intuition.
+
+**H. Nexura contributors**  
+@0xxnuel (co-founder), @RChrisre (ambassador/contributor), @omni6nt (tool integration), @Bigdamon200 (content), spotlight winners who created Nexura content.
+
+**I. TNS contributors**  
+@Samoris4 (founder), @TNS_trust account, community referrers and users posting domain examples (e.g., portal visibility Nov 2026).
+
+**J. Publicly documented Discord contributors**  
+Public evidence limited to acknowledgments, event recaps, and “community” mentions (e.g., Naija Vibes, Atlas quest, Best of the Month). No specific message counts or full rosters. Candidates requiring confirmation: frequent X posters who reference Discord (e.g., organizers and moderators like @jencorr23). Clearly separated: verified public X activity vs. Discord needing community records.
+
+**K. Rising community voices**  
+@omni6nt (tool builder gaining recognition), @Alastor_Aligned (consistent builder/participant), smaller accounts in Atlas and quest threads, @ImSourav133 educational series.
+
+**L. Competition winners and community recognitions**  
+September Best of the Month (announced ~13 Oct 2026): @RChrisre, @0x_dropX, @RealJolad, @anni3pro, @ImSourav133, @Iam_alienbrain (Video), @omni6nt, @jencorr23. Rewards included TRUST. Nexura content spotlights (earlier 2026, e.g., July winners in prior research). Atlas quest participants (Dec 2026, 500k IQ pool).
+
+**M. Memorable community content**  
+- @twood_trust animation series (Vision, Portal, Anniversary EPs).  
+- ViewPoint analytics posts.  
+- Intuition Cats Academy explainers.  
+- Naija Vibes meetup recap video.  
+- Best of the Month celebration posts emphasizing quality over metrics.  
+- Recurring gTRUST / 3,3 / 👁️ cultural expressions in everyday replies.
+
+**N. Original source directory**  
+Primary: Individual posts from listed handles (examples above); recognition threads (https://x.com/RChrisre/status/2110104340711252088, https://x.com/omni6nt/status/2110106710073299329, https://x.com/Iam_alienbrain/status/2110095068245753967); @twood_trust video posts; @intuition_box and @0xIntuition recaps mentioning community. All major claims have direct post links.
+
+**O. Unverified contributor candidates**  
+Additional names appearing only in replies or single mentions without sustained public trail; Discord-only participants; smaller accounts in long threads. Require further targeted searches or community confirmation.
+
+**P. Remaining research gaps**  
+Full multi-month activity for every account (searches favor recent posts); complete Discord rosters and activity metrics (not public); exhaustive list of every quest participant or smaller regional voices; earlier 2026 (Jan–Aug) density lower than Q4; non-English content beyond noted series; private or off-X contributions. Public X supports a strong core directory of 15+ verified active contributors plus broader cultural participants, but not a complete 100-person census without additional community records.
+
+This directory recognizes breadth and consistent, quality contributions documented on public X. Further discovery is possible through reply-chain expansion, Discord exports (authorized), and project-specific leaderboards.

@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "dataset": "milestones-2026",
+  "dateCoverage": {
+    "startInclusive": "2026-01-01T00:00:00Z",
+    "endExclusive": "2026-12-17T00:00:00Z"
+  },
+  "provenance": {
+    "asOf": "2026-12-17",
+    "completeness": "partial editorial research; not exhaustive"
+  },
+  "records": [
+    {
+      "id": "admin",
+      "title": "Admin Safe migration announcement",
+      "description": "A public explanation of routine administrative wallet migration and security operations.",
+      "sourceIds": [
+        "admin"
+      ],
+      "verification": "source-supported",
+      "date": "2026-03-04",
+      "datePrecision": "day",
+      "category": "security"
+    },
+    {
+      "id": "mcp",
+      "title": "Intuition MCP spotlight",
+      "description": "Intuition Box profiled a trust-scoring tool for agents.",
+      "sourceIds": [
+        "mcp"
+      ],
+      "verification": "source-supported",
+      "date": "2026-06-02",
+      "datePrecision": "day",
+      "category": "builders"
+    },
+    {
+      "id": "tns",
+      "title": "Trust Name Service spotlight",
+      "description": "Intuition Box highlighted the naming application and its working MVP.",
+      "sourceIds": [
+        "tns"
+      ],
+      "verification": "source-supported",
+      "date": "2026-06-03",
+      "datePrecision": "day",
+      "category": "builders"
+    },
+    {
+      "id": "hive",
+      "title": "Hive Mind spotlight",
+      "description": "A browser extension bringing reputation context into web browsing was featured.",
+      "sourceIds": [
+        "hive"
+      ],
+      "verification": "source-supported",
+      "date": "2026-06-03",
+      "datePrecision": "day",
+      "category": "builders"
+    },
+    {
+      "id": "sofia",
+      "title": "Sofia spotlight",
+      "description": "A tool connecting bookmarking and knowledge curation was featured.",
+      "sourceIds": [
+        "sofia"
+      ],
+      "verification": "source-supported",
+      "date": "2026-06-11",
+      "datePrecision": "day",
+      "category": "builders"
+    },
+    {
+      "id": "nexura",
+      "title": "Nexura spotlight",
+      "description": "Intuition Box profiled the live engagement application and its founders.",
+      "sourceIds": [
+        "nexura"
+      ],
+      "verification": "source-supported",
+      "date": "2026-06-19",
+      "datePrecision": "day",
+      "category": "communities"
+    },
+    {
+      "id": "core-rc",
+      "title": "Core release candidate rc.2",
+      "description": "Release history records container verification and indexing smoke tests.",
+      "sourceIds": [
+        "core"
+      ],
+      "verification": "source-supported",
+      "date": "2026-07-24",
+      "datePrecision": "day",
+      "category": "development"
+    },
+    {
+      "id": "iid",
+      "title": "IID draft 0.1.0",
+      "description": "The identifier specification draft was published.",
+      "sourceIds": [
+        "iid"
+      ],
+      "verification": "source-supported",
+      "date": "2026-08-11",
+      "datePrecision": "day",
+      "category": "development"
+    },
+    {
+      "id": "beta-close",
+      "title": "Beta deposit claim window closed",
+      "description": "The deadline concerned earlier Base beta ETH deposits, not annual mainnet activity.",
+      "sourceIds": [
+        "beta"
+      ],
+      "verification": "source-supported",
+      "date": "2026-08-25",
+      "datePrecision": "day",
+      "category": "network"
+    },
+    {
+      "id": "audit",
+      "title": "Core upgrade audit",
+      "description": "Consensys Diligence documented its review of the v1.1.0 contract upgrade.",
+      "sourceIds": [
+        "audit"
+      ],
+      "verification": "source-supported",
+      "date": "2026-09",
+      "datePrecision": "month",
+      "category": "security"
+    },
+    {
+      "id": "ama",
+      "title": "Founder interview on trust and AI",
+      "description": "Exilist published an interview discussing the flagship app, InfoFi and reputation.",
+      "sourceIds": [
+        "ama"
+      ],
+      "verification": "source-supported",
+      "date": "2026-10-15",
+      "datePrecision": "day",
+      "category": "moments"
+    },
+    {
+      "id": "v2",
+      "title": "Stable V2 packages",
+      "description": "The SDK and protocol latest installs switched to stable V2 packages.",
+      "sourceIds": [
+        "migration"
+      ],
+      "verification": "source-supported",
+      "date": "2026-11-12",
+      "datePrecision": "day",
+      "category": "development"
+    },
+    {
+      "id": "core-stable",
+      "title": "Core adopts stable packages",
+      "description": "The documented Core commit moved to stable package versions.",
+      "sourceIds": [
+        "core"
+      ],
+      "verification": "source-supported",
+      "date": "2026-11-17",
+      "datePrecision": "day",
+      "category": "development"
+    },
+    {
+      "id": "dual",
+      "title": "Dual module support",
+      "description": "Twenty compiled libraries gained ESM and CommonJS builds.",
+      "sourceIds": [
+        "release"
+      ],
+      "verification": "source-supported",
+      "date": "2026-12-02",
+      "datePrecision": "day",
+      "category": "development"
+    }
+  ]
+}

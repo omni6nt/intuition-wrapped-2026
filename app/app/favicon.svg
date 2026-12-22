@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 40">
+<path d="M2 20 Q32 -13 62 20 Q32 53 2 20Z" fill="#080b16" stroke="#f5f3ef" stroke-width="1.6"/>
+<circle cx="32" cy="20" r="10.8" fill="none" stroke="#f5f3ef" stroke-width="2.5"/>
+<circle cx="32" cy="20" r="14.9" fill="none" stroke="#b9dcfa" stroke-width="1.25" stroke-dasharray="34 2 4 2 39 2 4 7" transform="rotate(50 32 20)"/>
+</svg>

@@ -1,0 +1,11 @@
+app/dist/
+node_modules/
+.env
+.env.*
+!.env.example
+reference/
+backup/
+evidence/
+*.zip
+validation/checksums.sha256
+.vercel/

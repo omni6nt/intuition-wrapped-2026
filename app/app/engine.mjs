@@ -1,0 +1,122 @@
+import { GRAPH, retrieveWallet, summarizeWallet, formatTrust } from '../prototypes/blockchain/wallet-engine.mjs';
+import { retrieveConnections } from '../prototypes/blockchain/connections.mjs';
+import { evaluatePersonality, personalityInputs } from '../prototypes/metrics/personality.mjs';
+import { edition } from './edition.mjs';
+import { readBondingClaims } from './bonding.mjs';
+
+export const explorer = 'https://explorer.intuition.systems';
+
+export const walletPattern = /^0x[0-9a-f]{40}$/i;
+const cache = new Map();
+const checkpoints = new Map();
+const TTL = 10 * 60 * 1000;
+export const version = 'wrapped-result/1';
+
+export function graphBudget({ signal, maxRequests = 48, maxMs = 30000, fetcher = fetch } = {}) {
+  const lifetime = AbortSignal.timeout(maxMs);
+  const scope = signal ? AbortSignal.any([signal, lifetime]) : lifetime;
+  let used = 0;
+  return {
+    signal: scope,
+    used: () => used,
+    async request(query) {
+      const endpoint = GRAPH;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        scope.throwIfAborted();
+        if (used >= maxRequests) throw Error('Request budget reached');
+        used++;
+        const response = await fetcher(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query }), signal: AbortSignal.any([scope, AbortSignal.timeout(8500)]) });
+        if (response.ok) return response.json();
+        if (![502,503,504].includes(response.status) || attempt) throw Error('HTTP ' + response.status);
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
+    },
+  };
+}
+export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cutoff=edition.cutoff,useCache=true}={}) {
+  const address=value.trim().toLowerCase();
+  if (!walletPattern.test(address)) throw Error('Enter a public 0x address with 40 hexadecimal characters.');
+  signal?.throwIfAborted();
+  const key=version+':'+edition.id+':'+cutoff+':'+address;
+  const hit=cache.get(key);
+  if(useCache&&!fetcher&&hit&&performance.now()-hit.time<TTL) return hit.value;
+  const budget=graphBudget({signal,fetcher});
+  const bondPromise=fetcher?Promise.resolve(null):readBondingClaims(address,{signal,cutoff});
+  const raw=await retrieveWallet(address,{cutoff,maxPages:8,strict:true,request:budget.request,signal:budget.signal,onProgress,
+    resume:fetcher?undefined:checkpoints.get(key)?.history});
+  if(!fetcher&&raw.coverage!=='unavailable'){
+    if(checkpoints.size>=4)checkpoints.delete(checkpoints.keys().next().value);
+    checkpoints.set(key,{history:raw});
+  }
+  signal?.throwIfAborted();
+  const wallet=summarizeWallet(raw);
+  let connections;
+  if(wallet.metrics.uniqueTerms>0&&!budget.signal.aborted){
+    onProgress({stream:'connections'});
+    try { connections=await retrieveConnections(raw,{request:budget.request,maxTerms:100,maxPages:8,strict:true}); }
+    catch(error){ connections={coverage:'unavailable',issues:[error.message],edges:[]}; }
+  }
+  signal?.throwIfAborted();
+  const bondClaims=await bondPromise;
+  const inputs=personalityInputs({wallet,connections,bond:bondClaims?{reward:{events:bondClaims.events}}:undefined});
+  const personality=evaluatePersonality(inputs);
+  const issues=Object.entries(wallet.streams).filter(([,data])=>data.status!=='exhausted').map(([stream,{status}])=>({stream,status}));
+  if(connections?.issues?.length) issues.push({stream:'connections',status:'partial'});
+  const result={
+    version,edition:edition.id,status:bondClaims?'observed':wallet.coverage==='unavailable'?'unavailable':
+      wallet.indexedStreamsExhausted&&wallet.metrics.uniqueIndexedTransactions===0?'empty_in_scope':'observed',
+    coverage:bondClaims?'partial':wallet.coverage,source:GRAPH,scope:wallet.scope,cutoff,asOf:new Date().toISOString(),
+    provenance:{source:GRAPH,chainId:1155,requests:budget.used()},issues,wallet,connections,bondClaims,inputs,personality,
+  };
+  if(useCache&&!fetcher&&wallet.indexedStreamsExhausted){
+    if(cache.size>=12)cache.delete(cache.keys().next().value);
+    cache.set(key,{time:performance.now(),value:result});
+  }
+  return result;
+}
+const card = (label,value,{href,qualifier='Observed in V1 GraphQL'}={})=>({label,value,href,qualifier});
+export function walletChapters(result) {
+  const m=result.wallet.metrics;
+  const first=m.firstObserved;
+  const count=(label,key,stream)=> {
+    const value=m[key];
+    const zero=value===0||value==='0';
+    if(value==null||zero&&result.wallet.streams[stream]?.status!=='exhausted')return null;
+    return card(label,m[key],{qualifier:result.wallet.streams[stream]?.status==='exhausted'?'V1 stream exhausted':'Observed lower bound'});
+  };
+  const combined=(label,value)=>value>0||value===0&&result.wallet.indexedStreamsExhausted?card(label,value):null;
+  const known=cards=>cards.filter(Boolean);
+  const v=m.largestObservedDepositVault;
+
+  const active=m.activity;
+  const chapters=[];
+  if(first) chapters.push({id:'genesis',title:'Genesis',mode:'atom',copy:'The earliest activity found for this wallet in the current 2026 index window.',cards:[
+    card('First observed',new Date(first.timestamp).toISOString().slice(0,10),{href:explorer+'/tx/'+first.transactionHash})]});
+  if(active?.activeDays)chapters.push({id:'rhythm',title:'Rhythm',mode:'wave',copy:'One entry per observed transaction, grouped by UTC date.',
+    cards:known([combined('Active days',active.activeDays),combined('Longest streak (days)',active.streak),
+      active.bestMonth?card('Most active month',active.bestMonth[0]):null]), months:active.months});
+  if(m.netDepositBaseUnits!==null||m.redemptionAssetsBaseUnits!==null||result.bondClaims){
+    const cards=known([
+      count('TRUST deposited after fees','netDepositBaseUnits','deposits'),
+      count('TRUST in indexed redemptions','redemptionAssetsBaseUnits','redemptions'),
+    ]).map(metric=>({...metric,value:formatTrust(metric.value)}));
+    if(v)cards.push(card('Largest observed deposit vault',formatTrust(v.baseUnits)+' TRUST'));
+    if(result.bondClaims)cards.push(card('Observed TrustBonding rewards paid',formatTrust(result.bondClaims.baseUnits)+' TRUST',{
+      href:result.bondClaims.source,qualifier:'Claimant events from October 27 onward · observed lower bound',
+    }));
+    if(cards.length)chapters.push({id:'conviction',title:'Conviction',mode:'bond',copy:'Vault flows from the graph index. Annual TrustBonding totals are currently unavailable.',cards});
+  }
+  if(m.uniqueIndexedTransactions!==null)chapters.push({id:'footprints',title:'Footprints',mode:'path',copy:'Creating, connecting and committing to knowledge on the graph.',cards:known([
+    count('Atoms created','atomsCreated','atoms'),count('Triples created','triplesCreated','triples'),
+    combined('Distinct indexed transactions',m.uniqueIndexedTransactions),combined('Distinct terms',m.uniqueTerms)])});
+  const c=result.connections;
+  if(c?.edges?.length)chapters.push({id:'connections',title:'Connections',mode:'network',copy:'Verified direct term relationships in the indexed records. These edges describe graph activity.',cards:known([
+    combined('Other creators whose terms you supported',c.metrics?.observedOtherCreators),
+    combined('Other wallets depositing on your terms',c.metrics?.observedOtherDepositors)]),edges:c.edges});
+  if(m.uniqueIndexedTransactions>0)chapters.push({id:'identity',title:'Identity',mode:'identity',copy:'A collection of identities and achievements supported by the activity found.',cards:[]});
+  chapters.push({id:'legacy',title:'Legacy',mode:'network',copy:'Every recorded interaction is a point in a larger network. Keep a copy of the activity found in this edition.',
+    cards:known([count('Atoms created','atomsCreated','atoms'),count('Triples created','triplesCreated','triples'),
+      combined('Distinct indexed transactions',m.uniqueIndexedTransactions)])});
+  return chapters;
+}

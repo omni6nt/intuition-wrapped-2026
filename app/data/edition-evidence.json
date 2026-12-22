@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 1,
+  "dataset": "edition-evidence",
+  "dateCoverage": {
+    "startInclusive": "2026-01-01T00:00:00Z",
+    "endExclusive": "2026-12-17T00:00:00Z"
+  },
+  "sourceIds": [
+    "january-recap",
+    "cohort-one",
+    "tns-forum",
+    "nexura-forum",
+    "immunefi",
+    "official-media",
+    "founder-manifesto",
+    "contract-releases",
+    "hosted-graph"
+  ],
+  "records": [
+    {
+      "id": "january-recap",
+      "date": "2026-02-02",
+      "title": "The state of trust in January",
+      "description": "The official January recap records improvements to deposits, onboarding and graph exploration in the Portal.",
+      "category": "portal",
+      "sourceIds": [
+        "january-recap"
+      ],
+      "datePrecision": "day",
+      "verification": "source-supported"
+    },
+    {
+      "id": "cohort-one",
+      "date": "2026-02-04",
+      "title": "The first grants cohort",
+      "description": "Intuition introduced projects working on search, community engagement, naming and tooling, alongside the cohort workshop program.",
+      "category": "grants",
+      "sourceIds": [
+        "cohort-one"
+      ],
+      "datePrecision": "day",
+      "verification": "source-supported"
+    },
+    {
+      "id": "tns-forum",
+      "date": "2026-03-06",
+      "title": "A .trust naming integration is proposed",
+      "description": "Samoris opened a public discussion about mapping human-readable names to Intuition identities. The thread records a proposal.",
+      "category": "governance",
+      "sourceIds": [
+        "tns-forum"
+      ],
+      "datePrecision": "day",
+      "verification": "source-supported"
+    },
+    {
+      "id": "immunefi",
+      "date": "2026-07-08",
+      "title": "Intuition bug bounty resources",
+      "description": "Immunefi dates its Intuition program resources to July 8 and identifies the V2 core smart contracts in scope.",
+      "category": "security",
+      "sourceIds": [
+        "immunefi"
+      ],
+      "datePrecision": "day",
+      "verification": "source-supported"
+    },
+    {
+      "id": "world-cup",
+      "date": "2026-07-17",
+      "title": "World Cup curation spotlight",
+      "description": "The official media archive lists a curator spotlight on putting World Cup information onchain.",
+      "category": "culture",
+      "sourceIds": [
+        "official-media"
+      ],
+      "datePrecision": "day",
+      "verification": "source-supported"
+    },
+    {
+      "id": "agent-reputation",
+      "date": "2026-07-21",
+      "title": "ERC-8004 agent reputation",
+      "description": "The official media archive records Intuition’s announcement that ERC-8004 agent reputation was live on the knowledge graph.",
+      "category": "integration",
+      "sourceIds": [
+        "official-media"
+      ],
+      "datePrecision": "day",
+      "verification": "source-supported"
+    },
+    {
+      "id": "8004scan",
+      "date": "2026-08-04",
+      "title": "Intuition and 8004scan",
+      "description": "The official media archive dates a partnership announcement with 8004scan. The announcement is the event described here.",
+      "category": "partnership",
+      "sourceIds": [
+        "official-media"
+      ],
+      "datePrecision": "day",
+      "verification": "source-supported"
+    },
+    {
+      "id": "core-v110",
+      "date": "2026-10-27",
+      "title": "Mainnet MultiVault v1.1.0",
+      "description": "The release notes identify block 10,007,923 and document delegated creation, multicall and FeeProxy changes.",
+      "category": "protocol",
+      "sourceIds": [
+        "contract-releases"
+      ],
+      "datePrecision": "day",
+      "verification": "source-supported"
+    }
+  ],
+  "sources": [
+    {
+      "id": "january-recap",
+      "url": "https://medium.com/0xintuition/the-state-of-trust-january-2026-9490180c7033",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "cohort-one",
+      "url": "https://medium.com/0xintuition/grant-recipients-cohort-1-featured-post-5a8c97f45008",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "tns-forum",
+      "url": "https://atlas.discourse.group/t/integrating-tns-with-intuition/1238",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "nexura-forum",
+      "url": "https://atlas.discourse.group/t/nexura-grant-application/1203",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "immunefi",
+      "url": "https://immunefi.com/bug-bounty/intuition/resources/",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "official-media",
+      "url": "https://intuition.systems/media",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "founder-manifesto",
+      "url": "https://medium.com/0xintuition/an-information-finance-manifesto-205ec34f6d32",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "contract-releases",
+      "url": "https://github.com/0xIntuition/intuition-contracts-v2/releases",
+      "verification": "public-source-reviewed"
+    },
+    {
+      "id": "hosted-graph",
+      "url": "https://www.docs.intuition.systems/docs/build/read-with-sdk",
+      "verification": "public-source-reviewed"
+    }
+  ],
+  "contributors": [
+    {
+      "id": "reuben",
+      "title": "Reuben O. Christopher",
+      "description": "Nexura co-founder and CEO; Intuition ambassador",
+      "sourceIds": [
+        "cohort-one",
+        "nexura",
+        "nexura-forum"
+      ],
+      "verification": "source-supported",
+      "handle": "RChrisre",
+      "category": "Architects",
+      "portrait": null,
+      "selection": "documented spotlight or interview; not a ranking",
+      "selectionStatus": "verified_recurring",
+      "rationale": "Documented ongoing founder contribution, with cohort and June project evidence."
+    },
+    {
+      "id": "nuel",
+      "title": "Onuigbo Emmanuel",
+      "description": "Nexura co-founder and CMO",
+      "sourceIds": [
+        "cohort-one",
+        "nexura",
+        "nexura-forum"
+      ],
+      "verification": "source-supported",
+      "handle": "0xxnuel",
+      "category": "Architects",
+      "portrait": null,
+      "selection": "documented spotlight or interview; not a ranking",
+      "selectionStatus": "verified_recurring",
+      "rationale": "Documented ongoing founder contribution, with cohort and June project evidence."
+    },
+    {
+      "id": "samoris",
+      "title": "Oriola Samson Omobolaji",
+      "description": "Founder and developer of TNS",
+      "sourceIds": [
+        "tns-forum",
+        "tns"
+      ],
+      "verification": "source-supported",
+      "handle": "Samoris4",
+      "category": "Architects",
+      "portrait": null,
+      "selection": "documented spotlight or interview; not a ranking",
+      "selectionStatus": "verified_recurring",
+      "rationale": "Documented public contribution on distinct dates."
+    },
+    {
+      "id": "billy",
+      "title": "Billy Luedtke",
+      "description": "Intuition founder; featured in October interview",
+      "sourceIds": [
+        "founder-manifesto",
+        "ama"
+      ],
+      "verification": "source-supported",
+      "handle": null,
+      "category": "Founders",
+      "portrait": null,
+      "selection": "documented spotlight or interview; not a ranking",
+      "selectionStatus": "verified_recurring",
+      "rationale": "Documented public contribution on distinct dates."
+    }
+  ],
+  "statistics": [
+    {
+      "id": "atomsRows",
+      "title": "Indexed atom creation rows",
+      "value": 104580,
+      "unit": "rows",
+      "startInclusive": "2026-01-01T00:00:00Z",
+      "endExclusive": "2026-12-17T00:00:00Z",
+      "asOf": "2026-12-18T01:44:09.322Z",
+      "coverage": "partial",
+      "description": "Hosted V1 GraphQL aggregate · chain-wide completeness unverified",
+      "verification": "scoped_observed",
+      "sourceIds": [
+        "hosted-graph"
+      ],
+      "evidence": "evidence/production-live.json"
+    },
+    {
+      "id": "triplesRows",
+      "title": "Indexed triple creation rows",
+      "value": 226017,
+      "unit": "rows",
+      "startInclusive": "2026-01-01T00:00:00Z",
+      "endExclusive": "2026-12-17T00:00:00Z",
+      "asOf": "2026-12-18T01:44:09.322Z",
+      "coverage": "partial",
+      "description": "Hosted V1 GraphQL aggregate · chain-wide completeness unverified",
+      "verification": "scoped_observed",
+      "sourceIds": [
+        "hosted-graph"
+      ],
+      "evidence": "evidence/production-live.json"
+    },
+    {
+      "id": "depositsRows",
+      "title": "Indexed deposit rows",
+      "value": 471299,
+      "unit": "rows",
+      "startInclusive": "2026-01-01T00:00:00Z",
+      "endExclusive": "2026-12-17T00:00:00Z",
+      "asOf": "2026-12-18T01:44:09.322Z",
+      "coverage": "partial",
+      "description": "Hosted V1 GraphQL aggregate · chain-wide completeness unverified",
+      "verification": "scoped_observed",
+      "sourceIds": [
+        "hosted-graph"
+      ],
+      "evidence": "evidence/production-live.json"
+    },
+    {
+      "id": "redemptionsRows",
+      "title": "Indexed redemption rows",
+      "value": 31587,
+      "unit": "rows",
+      "startInclusive": "2026-01-01T00:00:00Z",
+      "endExclusive": "2026-12-17T00:00:00Z",
+      "asOf": "2026-12-18T01:44:09.322Z",
+      "coverage": "partial",
+      "description": "Hosted V1 GraphQL aggregate · chain-wide completeness unverified",
+      "verification": "scoped_observed",
+      "sourceIds": [
+        "hosted-graph"
+      ],
+      "evidence": "evidence/production-live.json"
+    }
+  ],
+  "partnerships": [
+    {
+      "id": "8004scan",
+      "date": "2026-08-04",
+      "title": "Intuition and 8004scan",
+      "description": "The official media archive dates a partnership announcement with 8004scan. The announcement is the event described here.",
+      "category": "partnership",
+      "sourceIds": [
+        "official-media"
+      ],
+      "datePrecision": "day",
+      "verification": "source-supported"
+    }
+  ],
+  "culturalMoments": [
+    {
+      "id": "world-cup",
+      "date": "2026-07-17",
+      "title": "World Cup curation spotlight",
+      "description": "The official media archive lists a curator spotlight on putting World Cup information onchain.",
+      "category": "culture",
+      "sourceIds": [
+        "official-media"
+      ],
+      "datePrecision": "day",
+      "verification": "source-supported"
+    }
+  ]
+}

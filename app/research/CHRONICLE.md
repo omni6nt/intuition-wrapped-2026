@@ -1,0 +1,9 @@
+# Chronicle v0.1 — December 17 research snapshot
+
+14 dated milestones, 23 directory entries, eight documented contributor profiles, three community/project profiles and two governance context entries. Sources are linked through data/sources.json. The directory is a snapshot, not a count of 2026 launches. Only five entries have dated builder spotlights in this pass. The beta claim deadline is not evidence that beta activity occurred in 2026. The audit date is not a deployment date. Governance documentation does not establish voting turnout or the launch date of governance. Protocol governance and Box DAO governance must remain separate.
+
+## Outstanding evidence
+January, February, April and May need dedicated archive research; gaps do not imply inactivity. Partnerships, annual network totals, annual TrustBonding totals, X activity counts, Discord moderators and active contributors, community campaigns and culture need further evidence. No source-supported annual rankings are available. Portrait usage rights not established; use original abstract artwork until cleared. The reporting window ends December 17 00:00 UTC; rerun for the full year after January 1. Current directory and governance snapshots are contextual, not historical annual totals. ViewPoint is a candidate for independent public verification, not included solely on owner testimony. Empty datasets are intentionally unknown, not zero.
+
+## Editorial direction
+The Beginning: historical baseline still needed. The Year Unfolded: dated timeline. The Network / Collective Knowledge / Power of TRUST: validated annual metrics still needed. The Builders and Communities: directory and dated spotlights. The Expansion: no verified dated partnerships yet. Culture: qualitative recognition only after sourcing. Voices: documented profiles, not popularity rankings. Moments: dated announcements and interview. Next Chapter: documented governance and developer infrastructure, not projections.

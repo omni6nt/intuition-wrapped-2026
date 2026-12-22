@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {decode,aggregate,scan,ADDRESS,rewardTopic} from '../prototypes/trustbonding/annual.mjs';
+const evidence=JSON.parse(fs.readFileSync(new URL('../evidence/chain-probe.json',import.meta.url))).observed;const raw=evidence.trustBondingLogs_12616986.data.sample[0];const wallet='0x'+raw.topics[1].slice(-40);const reward=decode(raw,'reward',rewardTopic,wallet);const word=n=>BigInt(n).toString(16).padStart(64,'0');const start=reward.time-1,end=reward.time+1;
+test('recorded reward log exact amount',()=>assert.equal(reward.amount,BigInt(raw.data).toString()));
+test('duplicate rewards not counted twice',()=>assert.equal(aggregate({reward:{rows:[reward,reward],complete:true}},{start,end}).reward.amount,reward.amount));
+test('missing data is null, complete empty is zero',()=>{const a=aggregate({reward:{rows:[],complete:true}},{start,end});assert.equal(a.reward.amount,'0');assert.equal(a.deposit.amount,null);assert.equal(a.activeEpochs,null)});
+test('reject wrong wallet',()=>assert.throws(()=>decode(raw,'reward',rewardTopic,ADDRESS)));
+test('decode synthetic extension without adding principal',()=>{const t='0x'+word(99);const r=decode({...raw,topics:[t,raw.topics[1],'0x'+word(reward.time+100)],data:'0x'+word(0)+word(3)+word(reward.time)},'deposit',t,wallet);const a=aggregate({deposit:{rows:[r],complete:true}},{start,end});assert.equal(a.deposit.amount,'0');assert.equal(a.deposit.extensions,1)});
+test('bounded scan reports cap',async()=>{const a=await scan({wallet,fromBlock:1,toBlock:3,chunk:1,maxRequests:1,topics:{deposit:rewardTopic,withdraw:rewardTopic,reward:rewardTopic},call:async m=>m==='eth_chainId'?'0x483':[]});assert.equal(a.reward.complete,false);assert.equal(a.reward.covered.length,1)});
+test('wrong chain rejected',async()=>assert.rejects(scan({wallet,fromBlock:1,toBlock:2,call:async()=> '0x1'})));
+test('half open dates',()=>assert.equal(aggregate({reward:{rows:[reward],complete:true}},{start,end:reward.time}).reward.amount,'0'));

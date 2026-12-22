@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "dataset": "contributors",
+  "dateCoverage": {
+    "startInclusive": "2026-01-01T00:00:00Z",
+    "endExclusive": "2026-12-17T00:00:00Z"
+  },
+  "provenance": {
+    "asOf": "2026-12-17",
+    "completeness": "partial editorial research; not exhaustive"
+  },
+  "records": [
+    {
+      "id": "reuben",
+      "title": "Reuben O. Christopher",
+      "description": "Nexura co-founder and CEO; Intuition ambassador",
+      "sourceIds": [
+        "nexura"
+      ],
+      "verification": "source-supported",
+      "handle": "RChrisre",
+      "category": "Architects",
+      "portrait": null,
+      "selection": "documented spotlight or interview; not a ranking"
+    },
+    {
+      "id": "nuel",
+      "title": "Onuigbo Emmanuel",
+      "description": "Nexura co-founder and CMO",
+      "sourceIds": [
+        "nexura"
+      ],
+      "verification": "source-supported",
+      "handle": "0xxnuel",
+      "category": "Architects",
+      "portrait": null,
+      "selection": "documented spotlight or interview; not a ranking"
+    },
+    {
+      "id": "samoris",
+      "title": "Oriola Samson Omobolaji",
+      "description": "Founder and developer of TNS",
+      "sourceIds": [
+        "tns"
+      ],
+      "verification": "source-supported",
+      "handle": null,
+      "category": "Architects",
+      "portrait": null,
+      "selection": "documented spotlight or interview; not a ranking"
+    },
+    {
+      "id": "elijah",
+      "title": "Elijah Esin",
+      "description": "Intuition MCP builder",
+      "sourceIds": [
+        "mcp"
+      ],
+      "verification": "source-supported",
+      "handle": null,
+      "category": "Architects",
+      "portrait": null,
+      "selection": "documented spotlight or interview; not a ranking"
+    },
+    {
+      "id": "kylan",
+      "title": "Kylan Hurt",
+      "description": "Hive Mind founder",
+      "sourceIds": [
+        "hive"
+      ],
+      "verification": "source-supported",
+      "handle": null,
+      "category": "Architects",
+      "portrait": null,
+      "selection": "documented spotlight or interview; not a ranking"
+    },
+    {
+      "id": "samuel",
+      "title": "Samuel Chauche",
+      "description": "Sofia core contributor",
+      "sourceIds": [
+        "sofia"
+      ],
+      "verification": "source-supported",
+      "handle": null,
+      "category": "Architects",
+      "portrait": null,
+      "selection": "documented spotlight or interview; not a ranking"
+    },
+    {
+      "id": "maxime",
+      "title": "Maxime Saint-Joannis",
+      "description": "Listed Sofia co-builder",
+      "sourceIds": [
+        "directory"
+      ],
+      "verification": "source-supported",
+      "handle": null,
+      "category": "Architects",
+      "portrait": null,
+      "selection": "documented spotlight or interview; not a ranking"
+    },
+    {
+      "id": "billy",
+      "title": "Billy Luedtke",
+      "description": "Intuition founder; featured in October interview",
+      "sourceIds": [
+        "ama"
+      ],
+      "verification": "source-supported",
+      "handle": null,
+      "category": "Founders",
+      "portrait": null,
+      "selection": "documented spotlight or interview; not a ranking"
+    }
+  ]
+}

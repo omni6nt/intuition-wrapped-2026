@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "dataset": "governance",
+  "dateCoverage": {
+    "startInclusive": "2026-01-01T00:00:00Z",
+    "endExclusive": "2026-12-17T00:00:00Z"
+  },
+  "provenance": {
+    "asOf": "2026-12-17",
+    "completeness": "partial editorial research; not exhaustive"
+  },
+  "records": [
+    {
+      "id": "protocol",
+      "title": "Protocol governance",
+      "description": "Documented optimistic veto model for veTRUST holders on Intuition mainnet; deployment date and proposal activity not established here.",
+      "sourceIds": [
+        "gov"
+      ],
+      "verification": "source-supported"
+    },
+    {
+      "id": "box",
+      "title": "Intuition Box governance",
+      "description": "Separate builder DAO coordinating grants and internal resources.",
+      "sourceIds": [
+        "box"
+      ],
+      "verification": "source-supported"
+    }
+  ]
+}

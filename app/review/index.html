@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intuition Wrapped mobile review</title>
+<link rel="icon" href="../app/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;font:16px system-ui;color:#f5f3ef;background:#0b0d14}body{padding:1rem 1.5rem;margin:0}h1,h2{margin:.5rem 0}h1{font-size:1.6rem}h2{font-size:1rem}nav,.picks{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}nav{margin:1rem 0}a{color:#b9dcfa}select{padding:.4rem;background:#151827;color:#f5f3ef;font:inherit}main{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:1.5rem;align-items:start}iframe{width:100%;height:844px;border:1px solid #a098f0;border-radius:12px;background:#050712}figure{margin:.8rem 0}img{display:block;width:100%;height:auto;border:1px solid #5c617b;border-radius:9px}figcaption{color:#bbc4db;margin-top:.5rem}@media(max-width:790px){main{grid-template-columns:1fr}section:first-child{max-width:390px}}
+</style>
+<body>
+<h1>Intuition Wrapped 2026 · mobile review</h1>
+<nav><a href="../">Desktop preview</a><a href="../#/" target="phone">Landing</a><a href="../#/my" target="phone">My Wrapped</a><a href="../#/year/intro" target="phone">A Year of Intuition</a><a href="../#/year/voices" target="phone">Voices</a></nav>
+<main>
+<section><h2>Live preview · up to 390 × 844 CSS pixels</h2><iframe name="phone" title="Interactive mobile-sized preview" src="../#/"></iframe></section>
+<section><div class="picks"><h2><label for="board">Approved reference</label></h2><select id="board"></select><a id="full" target="_blank" rel="noopener">View full size</a></div><figure><img id="art" alt=""><figcaption id="caption"></figcaption></figure></section>
+</main>
+<script>
+const boards=[['02-canonical-landing-desktop-mobile','Desktop and mobile landing'],['03-opening-storyboard','Opening animation storyboard'],['04-my-wrapped-journey','My Wrapped journey'],['05-a-year-of-intuition','A Year of Intuition'],['01-canonical-emblem','Cosmic eye and emblem'],['06-twelve-archetypes','Archetype artwork'],['07-share-card-templates','Share card templates']];
+const picker=document.querySelector('#board'),art=document.querySelector('#art'),full=document.querySelector('#full'),caption=document.querySelector('#caption');
+for(const [i,[file,label]] of boards.entries())picker.add(new Option(label,i));
+function show(){const [file,label]=boards[picker.value];art.src=full.href='./references/'+file+'.png';art.alt=caption.textContent=label;}
+picker.addEventListener('change',show);show();
+</script>
+</body></html>

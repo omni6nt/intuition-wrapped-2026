@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An independent community retrospective of Intuition in 2026.">
+<meta name="theme-color" content="#0b0d14">
+<title>Intuition Wrapped 2026</title>
+<link rel="icon" href="./app/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./app/theme.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="stage" data-scene="eye">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header class="site-header">
+    <a class="brand" href="#/"><img src="./app/favicon.svg" alt="">Intuition Wrapped</a>
+    <div class="actions"><button id="motion" class="quiet" type="button"></button><button id="replay" class="quiet" type="button">Replay intro</button></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="footer"><span>Independent community project</span><a href="#/methodology">Methodology, sources &amp; credits</a></footer>
+</div>
+<div id="opening" hidden><button id="skipIntro" class="button primary" type="button">Skip intro</button></div>
+<dialog id="shareDialog" aria-labelledby="shareTitle"></dialog>
+<script type="module" src="./app/main.mjs"></script>
+</body>
+</html>

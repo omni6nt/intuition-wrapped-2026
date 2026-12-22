@@ -1,0 +1,9 @@
+# Executive report
+
+**Build Our Wrapped and a wallet-first My Wrapped within $0. Offer social metrics only from a permitted, explicitly partial source.** No tested or documented route provides a reliable annual Intuition retrospective for any public X handle while meeting all three requirements of no visitor login, no archive and zero owner spending.
+
+- X returned 401 for @omni6nt profile lookup and three archive windows. The public search UI redirected to login. Weir does have a genuine 5,000-credit monthly allowance and a no-card, hard-stop model, but its search reflects X’s public search rather than a complete archive. A vendor-hosted demo proves the shape of the interaction. Its coverage and licensing cannot be inherited by this project. [Probe](../evidence/social-probe.jsonl) · [Weir search coverage](https://weirapp.io/twitter-api-for-research)
+- Intuition mainnet RPC returned chain ID 1155 and historical code, storage and logs. Hosted V1 GraphQL returned atom, triple, deposit and redemption rows in January, June and December and responded to an annual sample wallet filter. RPC and explorer upgrade records confirm ABI boundaries within 2026. These checks establish viable retrieval. Exhaustive reconciliation and annual totals remain launch gates. [RPC evidence](../evidence/chain-probe.json) · [Indexer evidence](../evidence/indexer-probe.json)
+- Our Wrapped can begin from a dated and sourced editorial catalog. The cohort, Nexura and Trust Name Service have primary evidence. Coverage varies by month and chapter, and year-end entries remain open. No annual network totals have been published in this workspace. [Catalog](../data/milestones-2026.json) · [Network statistics register](../data/network-statistics.json)
+
+Use the [decision matrix](FINAL_RECOMMENDATIONS.md) to approve scope. Keep the dated cutoff visible anywhere a visitor can interpret a statistic as covering the year.

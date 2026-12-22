@@ -1,0 +1,8 @@
+39cb40b3d01b225dde6878278079fbcd64935e658c31af8a7cdcc12434a76858  creative/brand/owner-supplied-intuition-logo.webp  556x554
+a739b0f059ad4162c672dfbe0fc85ba958742bd7a95f843c3f63fc61a391fd3b  creative/references/01-canonical-emblem.png  1536x1024
+3d6a2e2daa1713dc751898495467d2ab22161b55a9485f4e664f28d9d0c76645  creative/references/02-canonical-landing-desktop-mobile.png  1536x1024
+0bdf2d78d1bbc9c11252447c565d501591fc69c9216f7025b6786b7d2bc7492c  creative/references/03-opening-storyboard.png  1536x1024
+92d0933e4a7febe7af84cf82b3d62f8b150cf1c7a0c845195dc803b033d02a4a  creative/references/04-my-wrapped-journey.png  1536x1024
+397bec545f55e728902f988a4775340fa57c408145a22d1abbf68509cf1be336  creative/references/05-a-year-of-intuition.png  1774x887
+3f07b9b79528551145a292832ae63af02f02b87c4492cab6821d4141b5425109  creative/references/06-twelve-archetypes.png  1536x1024
+98a30f6f65f2435bd142deeaf2b2d8b09c3ffff298639eeaa9627b1fcb3ad4a0  creative/references/07-share-card-templates.png  1774x887

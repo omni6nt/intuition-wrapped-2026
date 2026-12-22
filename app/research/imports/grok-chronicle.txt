@@ -1,0 +1,124 @@
+**A. Executive Summary**
+
+Intuition (official @0xIntuition) is a token-curated decentralized knowledge graph protocol and L3 network (Arbitrum Orbit settling to Base) for InfoFi, with native $TRUST token. Mainnet and Season 1 airdrop launched on 5 November 2025. 2026 was the first full year of live mainnet activity: Season 2 (competitive epoch-based leaderboards, IQ Points, Portal quests) launched 24 February 2026; ongoing TrustBonding/emissions (bi-weekly epochs); flagship consumer App (app.intuition.systems) moved to invite-only beta/production around September–October 2026 with iterative weekly updates through December; Portal (portal.intuition.systems) for quests and protocol interaction; ecosystem growth via Intuition Box (@intuition_box) grants, missions, and DAO (launching ~21 December 2026); community projects including Nexura (@NexuraXYZ, engagement/XP engine), Trust Name Service/TNS (@TNS_trust, .trust domains on intuition.box with portal visibility by mid-November); partnerships (e.g., MetaMask Rewards May 2026); regional events (Naija Vibes/UNIBEN November); and culture centered on the eye emoji 👁️, “$TRUST the process,” “gTRUST,” and “3,3.”
+
+Coverage is based on public X activity and supporting web sources from 1 January–18 December 2026. Early-year detail is thinner than Q3–Q4. Announcements are distinguished from deployments where possible. All major claims link to original posts or docs. This is not complete historical coverage.
+
+**B. Complete Chronological Milestone Table**
+
+| Date | Account | Category | Description | Verification | Source |
+|------|---------|----------|-------------|--------------|--------|
+| 24 Feb 2026 | @0xIntuition | Protocol/Season | Season 2 launch: epoch-based leaderboards (starting Epoch 8), IQ Points competitive era, Portal interaction | High (announcement + Medium) | Medium + related posts |
+| Feb–ongoing | @0xIntuition | Protocol | Bi-weekly epochs, TrustBonding, emissions (~2.88M TRUST/epoch early periods), staking/utilization | High (docs + posts) | Docs + multiple posts |
+| 20 May 2026 | @0xIntuition | Partnership | Intuition live in MetaMask Rewards; quest for 50k Season 2 IQ | High | https://x.com/0xIntuition/status/2057099021651706200 |
+| ~Jun–Jul 2026 | @NexuraXYZ | Ecosystem | Referral leaderboard, Portal Positions & PNL integration, content spotlights, XP | High | Multiple Nexura posts |
+| 5 Jun 2026 | @0xIntuition | Partnership | Launch partner for Billions Network collaborative AI agentic movie | Medium-High | Related post |
+| Mid–late Sep 2026 | @0xIntuition | App | First production version of Flagship Consumer App; invite-only beta (friends/family first, expanding) | High (multiple posts) | Posts around 20–28 Sep |
+| Oct 2026 | @NexuraXYZ | Ecosystem | Major redesign/rebuild announcement after Cohort 1 Grant; new long-term vision, Studio upgrades | High | https://x.com/NexuraXYZ/status/2109385940594815309 |
+| Oct–Nov 2026 | @TNS_trust / community | Ecosystem | TNS .trust domains live at tns.intuition.box; portal visibility confirmed mid-Nov | High | TNS and related posts |
+| 5 Nov 2026 | @0xIntuition | Protocol/Community | 1-year Mainnet Anniversary; Season 1 vesting unlocks begin (50% locked portion); stream | High | Multiple anniversary posts |
+| Nov 2026 | @intuition_box / community | Community | Naija Vibes meetup at UNIBEN; ecosystem recaps | High | Recap posts |
+| Nov–Dec 2026 | @0xIntuition | App | Weekly invite-only beta updates: Taste Journey, onboarding, Nested Stacks, Up Next, public Stacks/Items visibility, waitlist | High | Multiple weekly update posts (e.g., 13 Nov, 27 Nov, 13 Dec) |
+| 15 Dec 2026 | @0xIntuition | Portal/Quests | New “What Inspires You” Quests on Portal | High | https://x.com/0xIntuition/status/2132896899145289863 |
+| ~14–21 Dec 2026 | @intuition_box / @calebonchain | Governance/Community | Atlas quest to map trust graph ahead of Intuition Box DAO launch (21 Dec); 500k IQ | High | Related posts |
+| Ongoing | @intuition_box | Ecosystem | Missions, grants, builder directory, stable protocol packages | High | Recaps |
+
+**C. Intuition App and Portal Developments**
+
+- **Portal**: Primary protocol interface (portal.intuition.systems) for quests, staking/TrustBonding, claims, IQ. Ongoing quests throughout 2026 (beliefs, follows, recommendations, inspiration sets). Season 2 leaderboards ran until ~late August 2026 then retired while IQ continued. Public access for many interactions.
+- **Flagship App** (app.intuition.systems): Consumer discovery/taste app built on the graph (Stacks, Items, reviews, recommendations from trusted people). First production version ~mid/late September 2026. Invite-only beta throughout late 2026 (waitlist active; some public content by November). Iterative shipping: faster loads, Nested Stacks, Up Next, Discover filters, onboarding movie-style, Taste Journey (swipe + IQ/badges), photo proof, mentions, shared public profiles. Weekly updates in November–December. Distinct from Portal and other ecosystem apps.
+
+**D. Protocol and TRUST Developments**
+
+Mainnet live since 5 Nov 2025. $TRUST (Base ERC-20, bridged to network) powers gas, staking/signals on atoms/triples (bonding curves), emissions via TrustBonding (ve-style locks, utilization multipliers), and rewards. Emissions: ~75M first year, 10% reduction every 26 epochs (~2-week cycles starting ~Nov 2025). Season 2 (24 Feb 2026) introduced competitive epoch leaderboards and expanded quests. Season 1 airdrop vesting unlocks began 5 Nov 2026 (claim at airdrop.intuition.systems; receive WTRUST). Bug bounty live on Immunefi (from July 2026). SDK packages (@0xintuition/*) continued updates.
+
+**E. Ecosystem Projects and Their Achievements**
+
+Significant 2026 activity (not all newly launched in 2026):
+- **Nexura** (@NexuraXYZ): Engagement engine; Cohort 1 Grant recipient; XP, referral leaderboard, Portal positions/PNL, content challenges/spotlights, profile redesign (Oct 2026 onward).
+- **Trust Name Service / TNS** (@TNS_trust): .trust naming service (tns.intuition.box); community-built; portal integration/visibility by Nov 2026.
+- **Sofia**, **HiveMind**, **Grasp**, **ViewPoint** (TrustBonding tools), and others listed in Intuition Box directory. Builder spotlights, missions, and integrations via Box.
+
+**F. Nexura Developments**
+
+@NexuraXYZ (engagement engine for the ecosystem). 2026: Completed early grant KPIs; added Portal Claims integration, Positions & PNL view, Referral Leaderboard, XP systems, content spotlights (e.g., July winners), Knowledge Challenges. October 2026: Public announcement of redesign/rebuild, Studio upgrades, new long-term vision after reflection period. Ongoing community campaigns and Discord/X activity. Co-founders/contributors include @0xxnuel and others; ambassadors like @RChrisre.
+
+**G. Trust Name Service Developments**
+
+@TNS_trust (founder @Samoris4 / Samoris.trust). Human-readable .trust domains linked to wallets/resources on the Intuition network (ENS-like for the ecosystem). Site: tns.intuition.box. By mid-November 2026: Manage domain features live; names visible/integrated in Intuition Portal. Community education and referrals throughout 2026. Portal integration both announced and deployed (visibility confirmed).
+
+**H. Intuition Box and Governance Developments**
+
+@intuition_box: Funds work, governs decisions, shapes the ecosystem, builder onboarding. 2026: Missions/bounties (multi-layer ecosystem tasks), grants (including Cohort 1), ecosystem directory, builder spotlights, stable protocol packages. Distinct from core Protocol governance. DAO platform first-look and launch targeted 21 December 2026; preceding Atlas quest (14–21 Dec) for mapping skills/relationships/trust graph with IQ rewards. Missions live earlier in the year.
+
+**I. Partnerships and Integrations**
+
+- MetaMask Rewards (May 2026): Official quest integration for Season 2 IQ.
+- Billions Network (June 2026): Launch partner for collaborative AI agentic movie (verified agents + graph).
+- Others: HiveMind (security/community alerts), Sofia (browsing signals), Exilist (Korea AMA), Gaia/hardware mentions in broader ecosystem discussions. Formal announcements preferred; ordinary compatibility or mentions not classified as partnerships. Cross-announcements noted where available.
+
+**J. Quests, Campaigns and Competitions**
+
+- Portal Quests (ongoing): Preference sets (beliefs, follows, recommendations, “What Inspires You” Dec 2026), IQ rewards. All prior quests remained available.
+- Season 2 epochs/leaderboards (Feb–Aug 2026).
+- Nexura: Content spotlights, referral LB, Knowledge Challenges, XP campaigns.
+- Intuition Box: Missions, Atlas trust-mapping quest (Dec 2026, 500k IQ).
+- Regional: Naija Vibes/UNIBEN meetup (Nov 2026).
+- MetaMask Rewards quest. Ongoing campaigns flagged; outcomes (e.g., winners) documented where public.
+
+**K. Founders and Core Contributors**
+
+Public: @0xbilly (key voice, ConsenSys-linked history); team members visible in posts including @fvngbill, @h0xrus, @calebonchain (Team @0xIntuition), @0xVital. Roles include building, community, protocol work. Documented via bio and activity.
+
+**L. Active Community Voices**
+
+Diverse public contributors (no unsupported “most active” rankings):
+- **Amplifiers/Connectors**: @RChrisre (Ambassador, Nexura, Naija Vibes organizer), @0xxnuel (Nexura co-founder), regional voices.
+- **Educators/Creatives**: @omni6nt (ViewPoint/TrustBonding tools, content), @twood_trust (animation series), content creators in spotlights.
+- **Builders**: @Samoris4 (TNS founder), Sofia/HiveMind builders, Grasp demos.
+- **Consistent/Rising**: Frequent quest participants, 3,3 / gTRUST posters, Discord-referenced (public evidence only).
+Categories applied based on documented activity (posts, events, tools). Discord-only names flagged as requiring confirmation.
+
+**M. Community Culture and Expressions**
+
+- 👁️ (eye emoji): Ubiquitous official and community symbol.
+- “$TRUST the process” / “gTRUST” / “g $TRUST”: Recurring greeting/sign-off.
+- “3,3”: Community expression of alignment/support (seen in Nexura and user posts).
+- Traditions: Epoch participation, quest completion for IQ, builder missions, anniversary celebrations. Origins not fully documented in public X; usage is consistent and organic. No invented meanings.
+
+**N. Memorable Moments**
+
+- Season 2 launch and leaderboard activity (Feb 2026).
+- MetaMask Rewards integration (high engagement).
+- App beta expansion and weekly shipping updates (community excitement over Stacks, Taste Journey).
+- 1-year Mainnet Anniversary stream and vesting unlocks (5 Nov 2026).
+- Naija Vibes/UNIBEN meetup recap.
+- Intuition Box DAO precursor quest and launch prep (Dec 2026).
+Engagement measurable on individual posts (views/likes); significance drawn from community discussion and official highlighting.
+
+**O. Monthly Chronology**
+
+- **Jan–Feb**: Mainnet maturation; Season 2 announcement/launch (24 Feb, Epoch 8). Thinner public detail.
+- **Mar–Apr**: Ongoing epochs/quests (evidence sparser).
+- **May**: MetaMask Rewards.
+- **Jun–Jul**: Partnerships (Billions), Nexura feature ships, protocol utilization discussions.
+- **Aug**: Season 2 leaderboard wrap-up; ongoing IQ.
+- **Sep**: App production/invite-only beta start; epoch/quest expansions.
+- **Oct**: App Spaces/discussions; Nexura redesign; TNS activity.
+- **Nov**: Anniversary (5th), vesting, Naija Vibes, App updates, TNS portal visibility.
+- **Dec**: App weekly updates, new Portal quests, Box DAO/Atlas quest, ongoing community.
+Months with limited public X density (esp. early 2026) noted as requiring further verification.
+
+**P. Original Source Directory**
+
+Primary: @0xIntuition posts (e.g., IDs 2132896899145289863, 2057099021651706200, anniversary threads); @intuition_box; @NexuraXYZ (e.g., 2109385940594815309); @TNS_trust; community accounts (@RChrisre, @Samoris4, @omni6nt, @calebonchain, @0xbilly). Supporting: intuition.systems docs, Medium Season 2 post, Immunefi bounty, price/tokenomics trackers. All key claims trace to these.
+
+**Q. Unverified Findings Requiring Further Research**
+
+Exact first public App production date (around 20 Sep 2026 posts); full list of early-year epochs/quests; complete TNS technical milestones and portal integration announcement vs. deployment timeline; full Intuition Box governance proposals vs. Protocol governance; some partnership depth (beyond MetaMask/Billions); Discord-specific contributors without public posts; precise IQ/leaderboard outcomes and winners.
+
+**R. Information That Cannot Be Reliably Obtained from Public X Activity**
+
+Private Discord details, internal metrics beyond shared numbers (e.g., exact transaction counts in some recaps), non-public grant outcomes, full vesting/claimant data, off-X community rituals, or unverified influence rankings. No private information included.
+
+This dataset prioritizes primary X sources for the 2026 retrospective. Further targeted searches or community records can refine gaps.
