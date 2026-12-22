@@ -7,7 +7,7 @@ const pageLimit=3;
 const credit=n=>Number.isSafeInteger(n)&&n>=0;
 const bodyLimit=2_000_000;
 export class ProviderError extends Error {
- constructor(code){super(code);this.code=code;}
+ constructor(code,retryAt){super(code);this.code=code;this.retryAt=retryAt;}
 }
 const stop=code=>{throw new ProviderError(code);};
 export function configuredProviders(env){
@@ -16,12 +16,18 @@ export function configuredProviders(env){
 }
 
 export function providerClients({env=process.env,fetcher=fetch,now=Date.now}={}){
- async function request(id,path,{token=env[keys[id]],payload,timeout=7000}={}){
+ async function request(id,path,{token=env[keys[id]],payload,timeout=7000,signal}={}){
   if(!token)stop('credentials_missing');
   const headers=id==='insight'?{'x-api-key':token}:{authorization:`Bearer ${token}`};
   if(payload)headers['content-type']='application/json';
-  const response=await fetcher(new URL(path,hosts[id]),{method:payload?'POST':'GET',headers,body:payload?JSON.stringify(payload):undefined,redirect:'error',signal:AbortSignal.timeout(timeout)});
-  if(!response.ok){await response.body?.cancel();stop(({401:'invalid_credentials',402:'payment_required',403:'access_or_quota',429:'rate_limited'})[response.status]??'provider_unavailable');}
+  const timer=AbortSignal.timeout(timeout);
+  const response=await fetcher(new URL(path,hosts[id]),{method:payload?'POST':'GET',headers,body:payload?JSON.stringify(payload):undefined,redirect:'error',signal:signal?AbortSignal.any([signal,timer]):timer});
+  if(!response.ok){
+   await response.body?.cancel();
+   const retry=response.headers.get('Retry-After');
+   const retryAt=retry&&/^\d+$/.test(retry)?now()+Number(retry)*1000:Date.parse(retry);
+   throw new ProviderError(({401:'invalid_credentials',402:'payment_required',403:'access_or_quota',429:'rate_limited'})[response.status]??'provider_unavailable',retryAt);
+  }
   if(!response.body)stop('invalid_provider_response');
   const reader=response.body.getReader(), chunks=[];let length=0;
   try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>bodyLimit){await reader.cancel();stop('response_too_large');}chunks.push(value);}}
@@ -29,11 +35,11 @@ export function providerClients({env=process.env,fetcher=fetch,now=Date.now}={})
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
  }
  const paths={twex:'/balance',insight:'/v1/credits',apify:'/v2/users/me/limits'};
- async function allowance(id){
-  const response=await request(id,paths[id]);
+ async function allowance(id,signal){
+  const response=await request(id,paths[id],{signal});
   if(id==='twex'){
    const data=response.data;
-   const balance=data?.credits_remaining??data?.remaining_credits??data?.remainingCredits;
+   const balance=credit(data)?data:data?.credits_remaining??data?.remaining_credits??data?.remainingCredits;
    if(response.code!==200||!credit(balance)||balance>20000)stop('uncertified_balance');
    return {remaining:balance,window:'one-time',ceiling:20000};
   }
@@ -50,32 +56,33 @@ export function providerClients({env=process.env,fetcher=fetch,now=Date.now}={})
   if(!Number.isFinite(start)||start>now()||end<=now()||!Number.isFinite(end)||limits?.maxMonthlyUsageUsd!==5||!Number.isFinite(current?.monthlyUsageUsd)||current.monthlyUsageUsd<0||current.monthlyUsageUsd>5)stop('uncertified_balance');
   return {remaining:Math.floor((5-current.monthlyUsageUsd)*100),window:cycle.startAt,ceiling:500};
  }
- async function pages(id,handle,start,cutoff,reserve){
+ async function pages(id,handle,start,cutoff,reserve,signal){
   if(normalizeX(handle)!==handle)stop('invalid_handle');
   const query=`from:${handle} since:${start.slice(0,10)} until:${cutoff.slice(0,10)} ("TrustBonding" OR "MultiVault" OR "Intuition Protocol" OR "Intuition Box" OR #IntuitionProtocol OR #TrustBonding OR @0xIntuition)`;
   let cursor='', rows=[];const visited=new Set();
   for(let page=0;page<(id==='apify'?1:pageLimit);page++){
    try{
-    const budget=await allowance(id);
+    signal?.throwIfAborted();
+    const budget=await allowance(id,signal);
     let batch,next='';
     if(id==='twex'){
      reserve(id,budget,300);
-     const json=await request(id,'/twitter/advanced_search/page',{payload:{searchTerms:[query],sortBy:'Latest',next_cursor:cursor}});
+     const json=await request(id,'/twitter/advanced_search/page',{signal,payload:{searchTerms:[query],sortBy:'Latest',next_cursor:cursor}});
      if(json.code!==200||!Array.isArray(json.data)||json.data.length>20)stop('invalid_provider_response');
      batch=json.data;next=json.has_next_page?json.next_cursor:'';
     }else if(id==='insight'){
      const params=new URLSearchParams({query,sort:'latest'});if(cursor)params.set('cursor',cursor);
      const path='/v1/twitter/search/tweets?'+params;
-     const quote=await request(id,path+'&dry_run=1');
+     const quote=await request(id,path+'&dry_run=1',{signal});
      const max=quote.data?.dry_run?.credits_max;
      if(quote.success!==true||quote.credits_used!==0||!credit(max)||max<1||max>50)stop('uncertified_quote');
      reserve(id,budget,budget.trial?1:max);
-     const json=await request(id,path);
+     const json=await request(id,path,{signal});
      if(json.success!==true||!Array.isArray(json.data?.items))stop('invalid_provider_response');
      batch=json.data.items;next=json.pagination?.has_more?json.pagination.next_cursor:'';
     }else{
      reserve(id,budget,10,5);
-     batch=await request(id,'/v2/actors/apidojo~twitter-scraper-lite/run-sync-get-dataset-items?maxTotalChargeUsd=0.10&timeout=30&restartOnError=false&forcePermissionLevel=LIMITED_PERMISSIONS&limit=10',{payload:{searchTerms:[query],sort:'Latest',maxItems:10},timeout:35000});
+     batch=await request(id,'/v2/actors/apidojo~twitter-scraper-lite/run-sync-get-dataset-items?maxTotalChargeUsd=0.10&timeout=30&restartOnError=false&forcePermissionLevel=LIMITED_PERMISSIONS&limit=10',{signal,payload:{searchTerms:[query],sort:'Latest',maxItems:10},timeout:35000});
      if(!Array.isArray(batch)||batch.some(row=>row?.demo))stop('invalid_provider_response');
     }
     rows.push(...batch.map(row=>normalizeProviderPost(id,row,handle)).filter(Boolean));

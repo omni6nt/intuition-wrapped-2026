@@ -1,6 +1,6 @@
 # X provider disposition
 
-The production build uses the approved wallet and collective fallback. A typed X handle stays in the page. An X-only submission receives an availability message. A combined submission processes the wallet and discloses that X history is unavailable. There is no provider route, queued job, background retry, shared social cache or API credential in the published files. `SOCIAL_ENABLED=true` fails the build. All three provider variables are empty in `.env.example`.
+The hosted static build uses the approved wallet and collective fallback. The local preview has a same-origin X history route backed by SQLite and configured through the ignored `.env.local`. Its providers enforce free account checks, bounded page sizes and a total deadline. The initial live Apify check returned partial observed data, TwexAPI returned 429, and InsightSocial was kept disabled after its balance reported pack credits of unverified provenance. No provider endpoint, shared social cache or credential is published in Vercel's static artifacts. `SOCIAL_ENABLED=true` fails the public build. All three provider variables are empty in `.env.example`.
 
 | Provider | Documented access and coverage | Allowance and spend controls | Release state |
 | --- | --- | --- | --- |

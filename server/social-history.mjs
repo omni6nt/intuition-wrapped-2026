@@ -25,10 +25,12 @@ export function makeSocialHistory({env=process.env,dbPath='.social-history.sqlit
  }
  async function retrieve(handle,key){
   let reason='no_observed_posts', queried=false;
+  const signal=AbortSignal.timeout(45000);
   for(const id of enabled){
+   if(signal.aborted)break;
    if((cooldown.get(id)?.until??0)>now()){reason='rate_limited';continue;}
    try{
-    const rows=await client.pages(id,handle,edition.start,edition.cutoff,reserve);
+    const rows=await client.pages(id,handle,edition.start,edition.cutoff,reserve,signal);
     queried=true;
     const posts=normalizeRelevantPosts(rows,{start:edition.start,cutoff:edition.cutoff});
     const counts={original:0,reply:0,quote:0,repost:0};
@@ -41,7 +43,7 @@ export function makeSocialHistory({env=process.env,dbPath='.social-history.sqlit
     return result;
    }catch(error){
     reason=error instanceof ProviderError?error.code:'provider_unavailable';
-    if(reason==='rate_limited')cool.run(id,now()+60000);
+    if(reason==='rate_limited')cool.run(id,Math.max(now()+60000,Number.isFinite(error.retryAt)?error.retryAt:0));
    }
   }
   return queried?{status:'empty_in_scope',reason:'no_observed_posts'}:{status:'unavailable',reason};

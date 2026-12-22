@@ -92,7 +92,7 @@ export function patchWalletMarkup(markup){
     .replace(/Enter (?:a|your) wallet address(?:,? an X username,? or both| or X username)/gi,'Enter a public Intuition wallet address')
     .replace(/Wallet address \(optional\)/gi,'Public Intuition wallet address')
     .replace(/X username \(optional\)/gi,'X lookup is unavailable in this edition')
-    .replace(/<form id="identity-form"(?: novalidate)?>/,'<form id="identity-form"><p class="release-source-note">Use a public wallet address or X username. X history is currently unavailable.</p>')
+    .replace(/<form id="identity-form"(?: novalidate)?>/,'<form id="identity-form"><p class="release-source-note">Use a public wallet address or X username. X coverage depends on provider availability.</p>')
     .replace(/(<input\b[^>]*\bid=["']wallet-input["'][^>]*>)(\s*<\/label>)?/i,(_,input,close)=>input+(close??'')+'<label class="production-social-field" for="social-input">X username (optional)<input id="social-input" maxlength="16" autocomplete="off" spellcheck="false" placeholder="@username"></label>')
     .replace('<label for="caption">','<label class="production-card-palette">Palette <select id="personal-palette"><option value="0">Cosmic Violet</option><option value="1">Azure</option><option value="2">Magenta</option><option value="3">Silver &amp; Amber</option></select></label><label for="caption">')
     .replace('width="1080" height="1350"></div><div class="fields"','width="2160" height="2700"></div><div class="fields"')

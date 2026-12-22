@@ -6,14 +6,15 @@ import { fileURLToPath } from 'node:url';
 import {makeSocialHistory} from './server/social-history.mjs';
 
 const base=fileURLToPath(new URL('./',import.meta.url));
-const release=resolve(base,'app','dist');
+const publicPreview=process.env.WRAPPED_STATIC_PREVIEW==='1';
+const release=publicPreview?resolve(base,'.vercel','output','static'):resolve(base,'app','dist');
 const baseline=resolve(base,'reference','Intuition-Wrapped-Collective-V47.html');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
 const port=Number(process.env.OVERNIGHT_PORT??4187);
-const social=makeSocialHistory({dbPath:resolve(base,'.social-history.sqlite')});
+const social=makeSocialHistory({env:publicPreview?{}:process.env,dbPath:resolve(base,'.social-history.sqlite')});
 const localHosts=new Set([`127.0.0.1:${port}`,`localhost:${port}`]);
 const sendJSON=(res,status,value)=>res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}).end(JSON.stringify(value));
-const csp=process.env.WRAPPED_PREVIEW_CSP==='1'?(await readFile(resolve(release,'_headers'),'utf8')).match(/^  Content-Security-Policy: (.+)$/m)?.[1]:null;
+const csp=publicPreview?JSON.parse(await readFile(resolve(release,'..','config.json'),'utf8')).routes[0].headers['Content-Security-Policy']:process.env.WRAPPED_PREVIEW_CSP==='1'?(await readFile(resolve(release,'_headers'),'utf8')).match(/^  Content-Security-Policy: (.+)$/m)?.[1]:null;
 const server=createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,'http://127.0.0.1');

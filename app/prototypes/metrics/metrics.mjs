@@ -58,7 +58,7 @@ export function activityShape(timestamps) {
     previous = time;
   }
   return {
-    activeDays: days.size, streak, activeMonths: months.size,
+    activeDays: days.size, streak, activeMonths: months.size, dates:[...days.keys()].sort(),
     bestMonth: rank(months)[0] ?? null, bestDay: rank(days)[0] ?? null,
     bestWeekday: rank(weekdays)[0] ?? null, months: Object.fromEntries([...months].sort()),
   };
