@@ -12,38 +12,40 @@ const mixProfile=(y, rows)=>{
 const headSections=[[-.82,.07,.08,.00],[-.72,.37,.24,-.04],[-.5,.51,.4,-.035],[-.20,.56,.46,0],[.11,.55,.43,0],[.31,.46,.38,-.02],[.54,.33,.26,-.035],[.69,.14,.16,.0]];
 export function agentParticle(p,t) {
   const [u,v,w,q,r,s]=p,a=u*tau;
-  if(q>.83) {
-    const i=Math.floor(r*8),theta=i*tau/8+.12*Math.sin(t*.36);
-    const x=Math.cos(theta)*(i%2?.90:.76),y=Math.sin(theta)*(i%2?.74:.65);
-    const toward=Math.min(1,Math.max(0,(v+t*.24+s)%1));
-    const shell=[Math.cos(theta)*.41,Math.sin(theta)*.36,-.13];
-    if(w<.46)return [lerp(shell[0],x,toward),lerp(shell[1],y,toward),-.13+Math.sin(Math.PI*toward)*.45];
-    const z=(u-.5)*.09, rad=.026+.026*v;
-    return [x+Math.cos(a)*rad,y+Math.sin(a)*rad,z];
+  // Two spherical mechanical shells, with recessed panel seams and optical hardware.
+  const headY=-.57, bodyY=.32, B=.65,H=.36;
+  const turn=.13*Math.sin(t*1.15), c=Math.cos(turn),sn=Math.sin(turn);
+  const head=(x,y,z,l)=>[x*c+z*sn,headY+y,z*c-x*sn,l];
+  if(q<.56){
+    const y=2*v-1, rr=Math.sqrt(Math.max(0,1-y*y));
+    const x=rr*Math.cos(a),z=rr*Math.sin(a);
+    const seam=Math.min(Math.abs(y-.38),Math.abs(y+.38),Math.abs(Math.sin(a*3))*.6);
+    const panel=Math.abs(Math.sin(a*3))>.12&&Math.abs(y)<.37;
+    const rad=B-(seam<.025?.028:0)+(s-.5)*.009;
+    return [x*rad,bodyY+y*rad,z*rad,seam<.025?.04:panel?.65:.39];
   }
-  if(q>.69){
-    const side=r>.5?-1:1, theta=a, ring=Math.floor(w*4), ringRadius=.043+ring*.013;
-    return [side*.252+Math.cos(theta)*ringRadius, -.162+Math.sin(theta)*ringRadius*.70,.405+(3-ring)*.014];
+  if(q<.70){
+    const y=2*v-1,rr=Math.sqrt(Math.max(0,1-y*y)),x=rr*Math.cos(a),z=rr*Math.sin(a);
+    const visor=z>0&&Math.abs(y)<.34&&Math.abs(x)<.84;
+    const rad=H-(visor?.027:0)+(s-.5)*.006;
+    return head(x*rad,y*rad,z*rad,visor?.015:.66);
   }
-  if(q>.62){
-    const side=r>.5?-1:1,jaw=clamp(v,0,1);
-    return [side*(.10+.32*jaw)+(u-.5)*.02,.43-.12*Math.sin(jaw*1.55)+(w-.5)*.02,.31-.07*jaw];
+  if(q<.81){
+    const side=r<.72?-.075:.13, radius=r<.72?.092:.048;
+    const ring=radius*(.28+.72*Math.sqrt(v));
+    return head(side+Math.cos(a)*ring,-.015+Math.sin(a)*ring,.337+.024*(1-v),v>.73?.98:.84);
   }
-  const y=lerp(-.82,.69,v),[width,depth,offset]=mixProfile(y,headSections);
-  const xm=Math.cos(a), zm=Math.sin(a);
-  let x=Math.sign(xm)*Math.pow(Math.abs(xm),.79)*width;
-  let z=Math.sign(zm)*Math.pow(Math.abs(zm),.82)*depth+offset;
-  if(z>0) {
-    const eye=((Math.abs(x)-.25)/.16)**2+((y+.165)/.10)**2;
-    if(eye<1.0)z-=.13*(1-eye);
-    const brow=Math.exp(-(((y+.26)*12)**2))*Math.max(0,1-Math.abs(x)*1.5);
-    const nose=Math.exp(-((x*13)**2)-((y-.04)*8)**2);
-    const cheek=Math.exp(-(((Math.abs(x)-.34)*10)**2)-((y-.12)*6)**2);
-    z+=.095*nose+.044*brow+.038*cheek;
-    if(y>.36&&Math.abs(x)<.28)z-=.05*(1-Math.abs(x)/.28);
+  if(q<.91){
+    const ring=Math.floor(r*3),rad=.19+ring*.038;
+    const x=Math.cos(a)*rad,y=Math.sin(a)*rad;
+    return [x,bodyY+y,Math.sqrt(B*B-x*x-y*y)+.006+(w-.5)*.012,ring===1?.92:.22];
   }
-  x+=(s-.5)*.007;
-  return [x,y,z];
+  if(q<.96){
+    const rad=.19+.035*v;
+    return [Math.cos(a)*rad,-.245+(w-.5)*.04,Math.sin(a)*rad,.32];
+  }
+  const rad=.75+.16*v;
+  return [Math.cos(a)*rad, .32+Math.sin(a)*rad*.60,(w-.5)*.15,.22];
 }
 
 export function gatewayParticle(p,t){
