@@ -9,3 +9,4 @@ evidence/
 *.zip
 validation/checksums.sha256
 .vercel/
+.social-history.sqlite*
