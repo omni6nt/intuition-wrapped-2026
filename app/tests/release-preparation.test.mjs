@@ -63,7 +63,8 @@ test('new artwork returns finite 3D targets across representative samples',()=>{
 });
 test('identity uses observed evidence, and sparse inputs avoid invented archetypes',()=>{
  assert.equal(choosePersona({transactions:0}),null);
- assert.equal(choosePersona({transactions:1}), 'Signal');
+ assert.equal(choosePersona({transactions:1}),null);
+ assert.equal(choosePersona({originalPosts:4}),'Signal');
  assert.equal(choosePersona({atoms:22,transactions:33}), 'Architect');
  assert.equal(choosePersona({triples:32}), 'Weaver');
  assert.equal(choosePersona({activeDays:70,transactions:80}), 'Eternal');
@@ -77,7 +78,7 @@ test('wallet narrative omits unobserved zeroes and separates payments from depos
  assert.ok(!out.slides[1][3].some(([,label])=>label==='Indexed atoms'));
  assert.ok(out.slides[3][3].some(([v,label])=>v==='1.5 TRUST'&&label.includes('paid')));
  assert.ok(!out.slides[3][3].some(([,label])=>label.includes('deposits')));
- assert.equal(out.profile.id,'');
+ assert.equal(out.profile.id,example.wallet.wallet);
  assert.equal(adaptWalletJourney({...example,status:'empty_in_scope'}),null);
 });
 

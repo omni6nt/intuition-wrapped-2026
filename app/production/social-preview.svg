@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+ <defs><radialGradient id="field"><stop stop-color="#2f2261"/><stop offset="1" stop-color="#07080d"/></radialGradient><linearGradient id="ring"><stop stop-color="#6948ff"/><stop offset=".6" stop-color="#a69bff"/><stop offset="1" stop-color="#4187ff"/></linearGradient><pattern id="stars" width="43" height="47" patternUnits="userSpaceOnUse"><circle cx="32" cy="17" r=".8" fill="#92939f"/><circle cx="9" cy="37" r="1" fill="#a69bff"/></pattern></defs>
+ <path fill="#07080d" d="M0 0h1200v630H0z"/><path fill="url(#field)" d="M0 0h1200v630H0z"/><path opacity=".32" fill="url(#stars)" d="M0 0h1200v630H0z"/>
+ <g fill="none" stroke="url(#ring)" transform="translate(917 315) rotate(-28)"><circle r="153" stroke-width="4" stroke-dasharray="130 9 200 8 156 8 78 13 260 15"/><circle r="125" stroke-width="15" opacity=".64"/><circle r="104" stroke-width="1" opacity=".55"/></g>
+ <g fill="#f5f5f7" font-family="sans-serif"><text x="88" y="200" font-size="23" fill="#a69bff" letter-spacing="4">A YEAR OF INTUITION</text><text x="82" y="322" font-size="108" font-weight="700" letter-spacing="-9">Intuition</text><text x="84" y="427" font-size="91" font-weight="700" letter-spacing="-7">Wrapped 2026</text></g>
+</svg>

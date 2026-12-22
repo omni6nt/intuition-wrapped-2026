@@ -21,7 +21,7 @@ export function montageFrom(source){
  return rows.map((row,i)=>({id:ids[i],date:row[0],headline:i===6?'Meet the builders.':row[1],copy:i===6?'Intuition Box spotlighted five projects bringing the knowledge graph into real-world applications.':row[2],assets:row[3],renderer:row[4],duration:row[5],source:row[6],frozen:freezeIds.has(ids[i])}));
 }
 
-export function patchCollective(input,assetData,publicUrl) {
+export function patchCollective(input,assetData,publicUrl,approved) {
  let s=input;
  const baseline=montageFrom(s);
  s=patch(s,"c=$('cy-art'),ctx=c.getContext('2d'),TAU", "c=$('cy-art'),realCtx=c.getContext('2d');let ctx=realCtx;const TAU");
@@ -114,6 +114,18 @@ export function patchCollective(input,assetData,publicUrl) {
  s=patch(s,parent,"const releaseData="+JSON.stringify(assetData)+";\n"+parent);
  s=patch(s,'memoryAssets["8004scan-icon"]=', "memoryAssets['flagship-beta-feature']=releaseData.betaPreview;\n"+'memoryAssets["8004scan-icon"]=');
  s=patch(s,"function share(){if(!dialog.open)dialog.showModal();try{","function share(next=false){if(!dialog.open)dialog.showModal();if(card&&!next)return;try{");
+ if(approved){
+   s=strip(s,'const humanPeople=','let humanFit=',approved.humanity);
+   const oldColor=s.match(/function color\(t,j\)\{.*?\}function layout\(/s)?.[0];
+   assert.ok(oldColor);
+   const collectible=oldColor.replace('function color','function collectibleColor').replace('function layout(','');
+   s=s.replace(oldColor,()=>collectible+'function color(t,j){return `rgb(${palettes[0][j].join(\',\')})`}function layout(');
+   const a=s.indexOf('function share(next='), b=s.indexOf('let another=',a);
+   assert.ok(a>=0&&b>a);
+   let share=s.slice(a,b).replace(/\bcolor\(/g,'collectibleColor(');
+   share=patch(share,'x.fillRect(0,850,1080,500);','x.fillRect(0,850,1080,500);\nfragmentEdgeMark(x,0,1030,480,3,.26);');
+   s=s.slice(0,a)+approved.watermark+share+s.slice(b);
+ }
  s=patch(s,"const FRAGMENTS_PUBLIC_URL='';",'const FRAGMENTS_PUBLIC_URL='+JSON.stringify(publicUrl)+';');
  s=patch(s,"FRAGMENTS_PUBLIC_URL||(/^https?:$/.test(location.protocol)?location.origin+location.pathname:'')","FRAGMENTS_PUBLIC_URL");
  s=s.replace(/\.onclick=share(?=[;}])/g,'.onclick=()=>share(true)');
