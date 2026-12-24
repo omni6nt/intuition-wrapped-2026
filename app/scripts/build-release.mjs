@@ -84,7 +84,7 @@ let html=sharingMarkup.replace(/<script\b([^>]*)>[\s\S]*?<\/script>/gi,(_,attr)=
  return '<script'+attr+'>'+script+'</script>';
 });
 assert.equal(index,15);
-assert.ok(html.includes('id="social-input"')&&html.includes('id="personal-palette"'),'Missing production form controls');
+assert.ok(!html.includes('id="social-input"')&&html.includes('id="personal-palette"'),'Missing production form controls');
 html=html.replace('<section id="collective"','<section role="dialog" aria-modal="true" id="collective"');
 html=html.replace(/<link\b[^>]*\b(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>/gi,'');
 html=html.replace(/@import\s+url\(\s*(['"]?)https:\/\/fonts\.googleapis\.com\/[^)'"\r\n]+\1\s*\)\s*;/gi,'');

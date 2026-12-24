@@ -91,7 +91,7 @@ export function installWalletGateway(){
   document.addEventListener('keydown', e=>{if(!loading.hidden&&e.key==='Escape')reopen();});
   form.addEventListener('submit',async e=>{
     e.preventDefault();sync();if(submit.disabled||request)return;
-    const handle=normalizeX(social?.value.trim()??'');
+    const handle=null;
     const address=input.value.trim();
     const id=new AbortController();request=id;
     dialog.close();loading.hidden=false;main.inert=true;skip.inert=true;
@@ -103,7 +103,7 @@ export function installWalletGateway(){
       const wallet=address?generateWrapped(address,{signal:id.signal,onProgress:({stream})=>{
         if(request===id) info.textContent='Gathering observed '+stream+' activity.';
       }}).catch(()=>null):null;
-      const [result,x]=await Promise.all([wallet,retrieveSocial(handle,id.signal)]);
+      const result=await wallet; const x=null;
       if(request!==id)return;
       const observed=x?.status==='observed'?x:null;
       const state=(result?.status==='observed'?adaptWalletJourney(result,{social:observed,socialUnavailable:Boolean(handle&&!observed)}):null)??adaptSocialJourney(observed,{walletUnavailable:Boolean(address)});

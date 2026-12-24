@@ -1,3 +1,4 @@
+import { rm } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {cp,mkdir,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -62,54 +63,5 @@ const config={version:3,routes:[
  {src:'^/$',dest:'/index.html'},
 ]};
 await writeFile(new URL('config.json',output),JSON.stringify(config,null,2)+'\n');
-console.log('Staged integrated Vercel Build Output API v3 files.');
+await rm(new URL('functions/',output),{recursive:true,force:true}); console.log('Staged wallet-only Vercel release.');
 
-// Package the hosted social-history serverless function.
-const functionRoot = new URL(
-  'functions/api/social-history.func/',
-  output
-);
-
-await mkdir(new URL('server/', functionRoot), {
-  recursive: true
-});
-
-await mkdir(new URL('app/app/', functionRoot), {
-  recursive: true
-});
-
-for (const file of [
-  'hosted-social-api.mjs',
-  'hosted-social-history.mjs',
-  'hosted-quota.mjs',
-  'social-providers.mjs'
-]) {
-  await cp(
-    new URL(`../../server/${file}`, import.meta.url),
-    new URL(`server/${file}`, functionRoot)
-  );
-}
-
-for (const file of ['edition.mjs', 'social.mjs']) {
-  await cp(
-    new URL(`../app/${file}`, import.meta.url),
-    new URL(`app/app/${file}`, functionRoot)
-  );
-}
-
-await writeFile(
-  new URL('index.mjs', functionRoot),
-  "export { default } from './server/hosted-social-api.mjs';\n"
-);
-
-await writeFile(
-  new URL('.vc-config.json', functionRoot),
-  JSON.stringify({
-    runtime: 'nodejs22.x',
-    handler: 'index.mjs',
-    launcherType: 'Nodejs',
-    maxDuration: 60
-  }, null, 2) + '\n'
-);
-
-console.log('Staged hosted social-history API.');
