@@ -10,3 +10,5 @@ evidence/
 validation/checksums.sha256
 .vercel/
 .social-history.sqlite*
+.vercel
+.env*

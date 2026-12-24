@@ -1,3 +1,5 @@
+import { classifyBehavior, behavioralAchievements } from './behavioral-identity.mjs';
+import { collectNarrativeMetrics, buildPersonalNarrative } from './personal-narrative.mjs';
 
 import { generateWrapped, walletPattern } from './engine.mjs';
 import { formatTrust } from '../prototypes/blockchain/wallet-engine.mjs';
@@ -29,58 +31,28 @@ export function choosePersona(values){
   return classifyIdentity(values).identity;
 }
 
-export function adaptWalletJourney(result,{socialUnavailable=false,social=null}={}){
-  const w=result.wallet,m=w.metrics, activity=m.activity, c=result.connections?.metrics;
-  if(result.status!=='observed') return null;
-  const atoms=supported(w,'atomsCreated','atoms'), triples=supported(w,'triplesCreated','triples');
-  const terms=m.uniqueTerms>0||w.indexedStreamsExhausted?m.uniqueTerms:null;
-  const tx=m.uniqueIndexedTransactions>0||w.indexedStreamsExhausted?m.uniqueIndexedTransactions:null;
-  const otherCreators=c?.observedOtherCreators>0?c.observedOtherCreators:null;
-  const otherDepositors=c?.observedOtherDepositors>0?c.observedOtherDepositors:null;
-  const merged=social?combinedDates(activity?.dates,social.activity.dates):null;
-  const activeDays=merged?.activeDays??activity?.activeDays, streak=merged?.streak??activity?.streak;
-  const identityEvidence={atoms,triples,terms,vaults:m.positiveDepositVaults,connectedCreators:otherCreators,activeDays,streak,originalPosts:social?.counts.original,replies:social?.counts.reply};
-  const persona=choosePersona(identityEvidence);
-  const cutoff=new Date(result.cutoff).toISOString().slice(0,10);
-  const peak=merged?.peak??activity?.bestMonth?.[0];
-  const presentPositive=value=>value>0?value:null;
-  const months=Array.from({length:12},(_,i)=>(merged??activity)?.months?.['2026-'+String(i+1).padStart(2,'0')]??null);
-  const featured=persona?'The '+persona:'Identity unavailable';
-  const reward=money(result.bondClaims?.baseUnits);
-  const facts=rows([presentPositive(activeDays),'Observed active days'],[presentPositive(streak),'Observed streak in days'],[atoms,'Indexed atoms'],[triples,'Indexed triples'],[reward,'Observed TRUST paid']);
-  const identityRows=persona?[[social?'Wallet and X observations':'Indexed wallet activity','Classification basis']]:[];
-  return {
-    address:w.wallet,persona,months,scope:'Observed 2026 activity before '+cutoff+' UTC · '+(social?'partial wallet and '+social.provider+' coverage':result.coverage==='partial'||result.bondClaims?'partial coverage':'indexed scope')+(socialUnavailable?' · X activity unavailable':''),
-    slides:[
-      ['Journey',merged?.first?dayLabel(merged.first):m.firstObserved?dayLabel(m.firstObserved.timestamp):'Earliest activity unavailable',social?'Unique UTC activity dates from the public wallet and the supplied X username.':'The earliest dated graph activity found for this wallet.',rows([presentPositive(activeDays),'Observed active days'],[presentPositive(streak),'Observed streak in days'],[peak?monthLabel(peak):null,'Most active observed month']),'Every journey begins with a signal.'],
-      ['Imprint','Your imprint',social?'Indexed creations and relevant X contributions.':'Creation found in the available V1 streams.',rows([atoms,'Indexed atoms'],[triples,'Indexed triples'],[presentPositive(social?.counts.original),'Observed X posts'],[presentPositive(social?.counts.reply),'Observed X replies'],[tx,'Distinct observed transactions']),'Every signal leaves a mark.'],
-      ['Resonance','Resonance','Observed terms and activity rhythms.',rows([terms,'Distinct indexed terms'],[peak?monthLabel(peak):null,'Most active observed month']),'See the rhythm of your year.'],
-      ['Conviction','Conviction','TrustBonding payments are observed claimant events from October 27 onward. Other sources may be incomplete.',rows([money(supported(w,'netDepositBaseUnits','deposits')),'Observed deposits after fees'],[money(supported(w,'redemptionAssetsBaseUnits','redemptions')),'Observed indexed redemptions'],[reward,'Observed TRUST paid since October 27']),'Your conviction has a record.'],
-      ['Connections','Connections','Direct relationships observed in the available term records.',rows([otherCreators,'Observed creators supported'],[otherDepositors,'Observed depositors on your terms'],[terms,'Distinct indexed terms']),'The graph grows through connections.'],
-      ['Identity',featured,persona?personaDescription[persona]:'There is insufficient observed evidence to assign an archetype.',identityRows,persona?'You’re '+featured+'.':'Your identity is still forming.'],
-      ['Legacy',featured,'Keep a fragment of the public activity this edition could verify.',facts,persona?featured+'.':'Every signal leaves a mark.']
-    ],
-    profile:{id:w.wallet,metrics:facts,badges:earnedAchievements(identityEvidence),identity:persona?.toLowerCase()??null,line:persona?personaDescription[persona]:'Based on observed public activity.',scope:(social?'Wallet and X activity':'Wallet activity')+' · before '+cutoff+' UTC'}
-  };
+function adaptJourney(result, social, unavailable = false) {
+  const w = result?.wallet;
+  const activity = w?.metrics?.activity;
+  const merged = social && w ? combinedDates(activity?.dates, social.activity?.dates) : null;
+  const rhythm = merged ?? activity ?? social?.activity;
+  const metrics = collectNarrativeMetrics(result, social);
+  const {identity:persona,secondary} = classifyBehavior(metrics);
+  const descriptions = {Architect:'You turn ideas into things others can build upon.',Weaver:'You find connections where others see separate pieces.',Believer:'You commit to the process.',Oracle:'Your contributions give others something worth paying attention to.',Connector:'You bring people and ideas closer together.',Signal:'You make sure good ideas do not go unnoticed.',Explorer:'Curiosity takes you beyond the familiar.',Eternal:'You show up in more ways than one.'};
+  const description = descriptions[persona] ?? 'Based on observed public activity.';
+  const narrative = buildPersonalNarrative(metrics, { persona, secondary, description, badges: behavioralAchievements(metrics) });
+  const cutoff = new Date(result?.cutoff ?? social.cutoff).toISOString().slice(0,10);
+  const source = w && social ? "Wallet and X" : w ? "Wallet" : "X";
+  const scope = "Intuition Wrapped 2026" + (unavailable ? " Other source unavailable." : "");
+  return { address: w?.wallet, persona, secondary, scope, standout: narrative.standout, months: Array.from({length:12}, (_,i) => rhythm?.months?.["2026-"+String(i+1).padStart(2,"0")] ?? null), slides: narrative.slides, profile: { id: social?.handle ?? w?.wallet, metrics: narrative.metrics, badges: narrative.badges, identity: persona?.toLowerCase() ?? null, secondary, line: description, scope: source + " activity before " + cutoff + " UTC" } };
 }
-
-export function adaptSocialJourney(social,{walletUnavailable=false}={}){
-  if(social?.status!=='observed')return null;
-  const {activity,counts,handle,provider}=social;
-  const evidence={activeDays:activity.activeDays,streak:activity.streak,originalPosts:counts.original,replies:counts.reply};
-  const persona=choosePersona(evidence), featured=persona?'The '+persona:'Identity unavailable';
-  const facts=rows([activity.activeDays,'Observed active days'],[activity.streak,'Observed streak in days'],[counts.original||null,'Observed X posts'],[counts.reply||null,'Observed X replies']);
-  const cutoff=social.cutoff.slice(0,10), scope=`Observed X activity before ${cutoff} UTC · partial ${provider} coverage`+(walletUnavailable?' · wallet data unavailable':'');
-  return {persona,scope,months:Array.from({length:12},(_,i)=>activity.months['2026-'+String(i+1).padStart(2,'0')]??null),
-    slides:[
-      ['Journey',dayLabel(activity.first),'First relevant X activity observed in the available search results.',facts.slice(0,2),'Every journey begins with a signal.'],
-      ['Imprint','Your imprint','Observed public posts, replies and quotes about Intuition.',rows([counts.original||null,'Original posts'],[counts.reply||null,'Replies'],[counts.quote||null,'Quotes'],[counts.repost||null,'Reposts, tracked separately']),'Every signal leaves a mark.'],
-      ['Resonance','Resonance','The month with the most observed active days.',rows([activity.peak?monthLabel(activity.peak):null,'Peak month']),'See the rhythm of your year.'],
-      ['Conviction','Showing up','Consistency in the available social results.',facts.slice(0,2),'Your conviction has a record.'],
-      ['Connections','Connections','Observed replies and quotes. Unique accounts could not be established.',rows([counts.reply||null,'Replies'],[counts.quote||null,'Quotes']),'The graph grows through connections.'],
-      ['Identity',featured,persona?personaDescription[persona]:'There is insufficient observed evidence to assign an archetype.',persona?[['Relevant X activity','Classification basis']]:[],persona?'You’re '+featured+'.':'Your identity is still forming.'],
-      ['Legacy',featured,'Keep a fragment of the public activity this edition could verify.',facts,persona?featured+'.':'Every signal leaves a mark.']
-    ],profile:{id:handle,metrics:facts,badges:earnedAchievements(evidence),identity:persona?.toLowerCase()??null,line:persona?personaDescription[persona]:'Based on observed public activity.',scope:`X activity · before ${cutoff} UTC`}};
+export function adaptWalletJourney(result, { socialUnavailable = false, social = null } = {}) {
+  if (result?.status !== "observed") return null;
+  return adaptJourney(result, social?.status === "observed" ? social : null, socialUnavailable);
+}
+export function adaptSocialJourney(social, { walletUnavailable = false } = {}) {
+  if (social?.status !== "observed") return null;
+  return adaptJourney(null, social, walletUnavailable);
 }
 
 async function retrieveSocial(handle,signal){

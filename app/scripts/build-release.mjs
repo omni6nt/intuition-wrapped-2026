@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {deriveNigeria} from '../app/release-artwork.mjs';
-import {patchWallet,patchWalletMarkup} from './patch-wallet.mjs';
+import {patchWallet,patchWalletMarkup,patchPersonalSharing} from './patch-wallet.mjs';
 import {patchCollective} from './patch-collective.mjs';
 import {approvedReference} from './approved-reference.mjs';
 import {patchCosmic} from './production-theme.mjs';
@@ -74,15 +74,16 @@ for(const i of [6,7]){
  scripts[i]=imports+"\nif(document.querySelector('#journey').dataset.graphics!=='unavailable'){try{\n"+body+"\n}catch(error){document.querySelector('#journey').dataset.graphics='unavailable';console.warn('Personal WebGL artwork unavailable',error.message);}}";
 }
 patchCosmic(scripts);
+approved.humanity=approved.humanity.replace(/,\s*\["human_AbdurhamanNur",\s*"@AbdurhamanNur"\]/g,"").replace(/,\s*"human_AbdurhamanNur":\s*"[^"]*"/g,"");
 const collective=patchCollective(scripts[14],assetData,publicUrl,approved);
 scripts[14]=collective.script;
+const sharingMarkup=patchPersonalSharing(scripts,patchWalletMarkup(original));
 let index=0;
-let html=original.replace(/<script\b([^>]*)>[\s\S]*?<\/script>/gi,(_,attr)=>{
+let html=sharingMarkup.replace(/<script\b([^>]*)>[\s\S]*?<\/script>/gi,(_,attr)=>{
  const script=scripts[index++];
  return '<script'+attr+'>'+script+'</script>';
 });
 assert.equal(index,15);
-html=patchWalletMarkup(html);
 assert.ok(html.includes('id="social-input"')&&html.includes('id="personal-palette"'),'Missing production form controls');
 html=html.replace('<section id="collective"','<section role="dialog" aria-modal="true" id="collective"');
 html=html.replace(/<link\b[^>]*\b(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>/gi,'');
@@ -98,7 +99,7 @@ const releaseHead=[
  '</style><link rel="stylesheet" href="./app/production-theme.css"><script type="module" src="./app/release-runtime.mjs"></script>'
 ] .join('\n');
 html=html.replace(/<script type="importmap">[\s\S]*?<\/script>/i,m=>m+releaseHead);
-html=html.replace(/<\/main>/i,'<footer class="release-links"><a href="./methodology.html">Methodology &amp; privacy</a><a href="https://x.com/omni6nt">Independent community project · @omni6nt</a></footer></main>');
+html=html.replace(/<\/main>/i,'<footer class="release-links"><span>Built by the community, for the community.</span><a href="./methodology.html">Methodology &amp; privacy</a><a href="https://x.com/omni6nt">Independent community project · @omni6nt</a></footer></main>');
 const metadata=[
  '<title>Intuition Wrapped 2026</title>',
  `<link rel="canonical" href="${publicUrl}">`,
@@ -114,7 +115,7 @@ html=html.replace(/<title>[^<]*<\/title>/i,metadata);
 assert.ok(html.includes('<script type="module" src="./app/release-runtime.mjs">'),'Missing release module in implicit HTML head');
 assert.ok(!html.includes('const a=wallet?dates(72,100)'),'Synthetic data still reachable');
 assert.ok(!html.includes('m[1]===\u0027Nine teams. One graph.\u0027'),'Visible text remains a renderer key');
-for(const file of ['wallet-journey.mjs','identity.mjs','social.mjs','personal-card.mjs','production-theme.css','particle-transition.mjs','collective-transition.mjs','release-artwork.mjs','release-runtime.mjs','personal-particles.mjs']){
+for(const file of ['wallet-journey.mjs','personal-narrative.mjs','behavioral-identity.mjs','identity.mjs','social.mjs','personal-card.mjs','production-theme.css','particle-transition.mjs','collective-transition.mjs','release-artwork.mjs','release-runtime.mjs','personal-particles.mjs']){
  await write('app/'+file,await readFile(new URL('app/'+file,repo)));
 }
 await write('index.html',html);

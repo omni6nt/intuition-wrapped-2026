@@ -24,8 +24,8 @@ test('social input validates public handles and defaults to no external requests
 test('relevance classifies eligible dated records once and retains repost attribution',()=>{
  const make=(id,text,fields={})=>({id,text,timestamp:'2026-05-02T11:55:00Z',kind:'original',source:'fixture',...fields});
  const records=[make('1','@0xIntuition TrustBonding'),make('1','MultiVault'),make('2','learn to trust your intuition #TRUST'),
-  make('3','keep going',{kind:'reply',contextAccount:'0xIntuition'}),make('4','#TrustBonding',{kind:'repost'}),
-  make('5','#TrustBonding',{timestamp:'2026-12-17T00:00:00Z'}),make('6','3,3 is a pattern')];
+  make('3','keep going',{kind:'reply',contextAccount:'0xIntuition'}),make('4','#IntuitionProtocol',{kind:'repost'}),
+  make('5','#IntuitionProtocol',{timestamp:'2026-12-17T00:00:00Z'}),make('6','3,3 is a pattern')];
  const actual=normalizeRelevantPosts(records,{start:'2026-01-01T00:00:00Z',cutoff:'2026-12-17T00:00:00Z'});
  assert.deepEqual(actual.map(({id,kind})=>[id,kind]),[['1','original'],['3','reply'],['4','repost']]);
  assert.ok(actual.every(x=>x.source==='fixture'&&!('text' in x)));
@@ -38,6 +38,7 @@ test('UTC date union never double-counts a date and measures streak across month
 
 test('personal card output dimensions, palette count and obscured public address',()=>{
  assert.deepEqual(cardSize,{width:2160,height:2700});assert.equal(palettes.length,4);
- assert.equal(shortIdentifier('0x'+'ab'.repeat(20)),'0xababab…abab');
+ assert.equal(shortIdentifier('0x'+'ab'.repeat(20)),'0xababab\u2026abab');
  assert.equal(shortIdentifier('some_user'),'@some_user');assert.equal(shortIdentifier('someone@example.com'),'');
 });
+

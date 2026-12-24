@@ -22,10 +22,10 @@ export async function retrieveWallet(address,{cutoff='2026-12-17T00:00:00Z',page
   if(prior?.status==='exhausted'){streams[name]=prior;continue;}
   let cursor=prior?.cursor??null, rows=[...(prior?.rows??[])], status='page_cap', pages=prior?.pages??0;
   const seen=new Set(rows.map(row=>row[key].toLowerCase()));
-  if(strict&&rows.length>=1200){streams[name]={rows,status:'history_cap',pages,cursor};continue;}
+  if(strict&&rows.length>=3000){streams[name]={rows,status:'history_cap',pages,cursor};continue;}
   try {for(let i=0;i<maxPages;i++) {
    if(signal?.aborted) throw Error('Cancelled');
-   const limit=strict?Math.min(pageSize,1200-rows.length):pageSize;
+   const limit=strict?Math.min(pageSize,3000-rows.length):pageSize;
    if(limit===0){status='history_cap';break;}
    const query=`{${name}(where:{${actor}:{_ilike:${JSON.stringify(address)}},created_at:{_gte:${JSON.stringify(START)},_lt:${JSON.stringify(cutoff)}}${cursor===null?'':','+key+':{_gt:'+JSON.stringify(cursor)+'}'}},order_by:{${key}:asc},limit:${limit}){${fields}}}`;
    const result=await request(query); pages++;
@@ -54,7 +54,7 @@ export async function retrieveWallet(address,{cutoff='2026-12-17T00:00:00Z',page
    rows.push(...normalized);
    cursor=last;
    onProgress({stream:name,pages,observed:rows.length});
-   if(strict&&rows.length===1200){status='history_cap';break;}
+   if(strict&&rows.length===3000){status='history_cap';break;}
   }}catch(e){status=signal?.aborted?'cancelled':'source_error';streams[name]={rows,status,pages,cursor,detail:e.message};continue;}
   streams[name]={rows,status,pages,cursor};
  }

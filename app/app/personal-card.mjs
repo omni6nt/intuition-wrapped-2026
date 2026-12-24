@@ -56,7 +56,7 @@ export function paintPersonalCard(canvas,profile,snapshot,choice,mark){
  const identity=profile.identity?'The '+profile.identity[0].toUpperCase()+profile.identity.slice(1):'My year on Intuition';
  text(identity,72,940,100,944,ink,700);
  text(profile.line??'',74,986,29,936,'#d0cfda');
- const metrics=profile.metrics.slice(0,3);
+ if(profile.secondary)text("Secondary Affinity: The "+profile.secondary,74,1032,30,936,highlight,600); const metrics=profile.metrics.slice(0,3);
  metrics.forEach(([value,label],i)=>{
   const x=74+i*322;text(value,x,1100,60,286,ink,700);text(label,x,1144,26,286,'#d1ccdf');
  });

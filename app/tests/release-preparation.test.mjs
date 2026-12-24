@@ -69,15 +69,15 @@ test('identity uses observed evidence, and sparse inputs avoid invented archetyp
  assert.equal(choosePersona({triples:32}), 'Weaver');
  assert.equal(choosePersona({activeDays:70,transactions:80}), 'Eternal');
 });
-test('wallet narrative omits unobserved zeroes and separates payments from deposits',()=>{
+test('wallet narrative omits unobserved zeroes and incomplete bonding rewards',()=>{
  const example={status:'observed',coverage:'partial',cutoff:'2026-12-17T00:00:00Z',wallet:{
    wallet:'0x'+'1'.repeat(40),indexedStreamsExhausted:false,streams:{atoms:{status:'failed'},triples:{status:'exhausted'},deposits:{status:'failed'},redemptions:{status:'exhausted'}},
    metrics:{atomsCreated:0,triplesCreated:2,uniqueTerms:2,uniqueIndexedTransactions:2,netDepositBaseUnits:'0',redemptionAssetsBaseUnits:'0',activity:{activeDays:1,streak:1,months:{'2026-01':2}},firstObserved:{timestamp:'2026-01-02T01:00:00Z'}}},
    bondClaims:{events:1,baseUnits:'1500000000000000000'}};
  const out=adaptWalletJourney(example);
- assert.ok(!out.slides[1][3].some(([,label])=>label==='Indexed atoms'));
- assert.ok(out.slides[3][3].some(([v,label])=>v==='1.5 TRUST'&&label.includes('paid')));
- assert.ok(!out.slides[3][3].some(([,label])=>label.includes('deposits')));
+ assert.ok(!out.slides[1][3].some(([,label])=>label==='Atoms created'));
+ assert.ok(!out.slides.flatMap(slide=>slide[3]).some(([v,label])=>v==='1.5 TRUST'||/paid|reward/i.test(label)));
+ assert.ok(!out.slides[3][3].some(([,label])=>/deposit/i.test(label)));
  assert.equal(out.profile.id,example.wallet.wallet);
  assert.equal(adaptWalletJourney({...example,status:'empty_in_scope'}),null);
 });

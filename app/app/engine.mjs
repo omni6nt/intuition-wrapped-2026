@@ -8,11 +8,10 @@ export const explorer = 'https://explorer.intuition.systems';
 
 export const walletPattern = /^0x[0-9a-f]{40}$/i;
 const cache = new Map();
-const checkpoints = new Map();
 const TTL = 10 * 60 * 1000;
-export const version = 'wrapped-result/1';
+export const version = 'wrapped-result/2';
 
-export function graphBudget({ signal, maxRequests = 48, maxMs = 30000, fetcher = fetch } = {}) {
+export function graphBudget({ signal, maxRequests = 100, maxMs = 45000, fetcher = fetch } = {}) {
   const lifetime = AbortSignal.timeout(maxMs);
   const scope = signal ? AbortSignal.any([signal, lifetime]) : lifetime;
   let used = 0;
@@ -43,18 +42,14 @@ export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cu
   if(useCache&&!fetcher&&hit&&performance.now()-hit.time<TTL) return hit.value;
   const budget=graphBudget({signal,fetcher});
   const bondPromise=fetcher?Promise.resolve(null):readBondingClaims(address,{signal,cutoff});
-  const raw=await retrieveWallet(address,{cutoff,maxPages:8,strict:true,request:budget.request,signal:budget.signal,onProgress,
-    resume:fetcher?undefined:checkpoints.get(key)?.history});
-  if(!fetcher&&raw.coverage!=='unavailable'){
-    if(checkpoints.size>=4)checkpoints.delete(checkpoints.keys().next().value);
-    checkpoints.set(key,{history:raw});
-  }
+  const raw=await retrieveWallet(address,{cutoff,pageSize:100,maxPages:30,strict:true,request:budget.request,signal:budget.signal,onProgress,
+    });
   signal?.throwIfAborted();
   const wallet=summarizeWallet(raw);
   let connections;
   if(wallet.metrics.uniqueTerms>0&&!budget.signal.aborted){
     onProgress({stream:'connections'});
-    try { connections=await retrieveConnections(raw,{request:budget.request,maxTerms:100,maxPages:8,strict:true}); }
+    try { connections=await retrieveConnections(raw,{request:budget.request,maxTerms:500,chunkSize:100,pageSize:100,maxPages:20,strict:true}); }
     catch(error){ connections={coverage:'unavailable',issues:[error.message],edges:[]}; }
   }
   signal?.throwIfAborted();
@@ -69,7 +64,7 @@ export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cu
     coverage:bondClaims?'partial':wallet.coverage,source:GRAPH,scope:wallet.scope,cutoff,asOf:new Date().toISOString(),
     provenance:{source:GRAPH,chainId:1155,requests:budget.used()},issues,wallet,connections,bondClaims,inputs,personality,
   };
-  if(useCache&&!fetcher&&wallet.indexedStreamsExhausted){
+  if(useCache&&!fetcher&&result.status==='observed'){
     if(cache.size>=12)cache.delete(cache.keys().next().value);
     cache.set(key,{time:performance.now(),value:result});
   }

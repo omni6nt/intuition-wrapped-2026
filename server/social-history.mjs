@@ -1,6 +1,6 @@
 import {DatabaseSync} from 'node:sqlite';
 import {edition} from '../app/app/edition.mjs';
-import {combinedDates,normalizeRelevantPosts,normalizeX,relevanceVersion} from '../app/app/social.mjs';
+import {combinedDates,normalizeRelevantPosts,normalizeX,relevanceVersion,summarizeSocialPosts} from '../app/app/social.mjs';
 import {configuredProviders,providerClients,ProviderError,providerNames} from './social-providers.mjs';
 
 export function makeSocialHistory({env=process.env,dbPath='.social-history.sqlite',fetcher,now=Date.now}={}){
@@ -33,12 +33,12 @@ export function makeSocialHistory({env=process.env,dbPath='.social-history.sqlit
     const rows=await client.pages(id,handle,edition.start,edition.cutoff,reserve,signal);
     queried=true;
     const posts=normalizeRelevantPosts(rows,{start:edition.start,cutoff:edition.cutoff});
-    const counts={original:0,reply:0,quote:0,repost:0};
-    for(const post of posts)counts[post.kind]++;
+    const metrics=summarizeSocialPosts(posts,handle);
+    
     const active=posts.filter(p=>p.kind!=='repost');
     if(!active.length)continue;
     const activity=combinedDates(active.map(p=>p.timestamp.slice(0,10)));
-    const result={status:'observed',coverage:'partial',provider:providerNames[id],handle,cutoff:edition.cutoff,activity,counts};
+    const result={status:'observed',coverage:'partial',provider:providerNames[id],handle,cutoff:edition.cutoff,activity,...metrics};
     expire.run(now());save.run(key,now()+3600000,JSON.stringify(result));
     return result;
    }catch(error){
@@ -50,7 +50,7 @@ export function makeSocialHistory({env=process.env,dbPath='.social-history.sqlit
  }
  return {enabled:true,close:()=>db.close(),lookup(handle){
   if(!handle||normalizeX(handle)!==handle)return Promise.resolve({status:'invalid'});
-  const key=`${edition.id}:${edition.cutoff}:${relevanceVersion}:social-1:${handle}`;
+  const key=`${edition.id}:${edition.cutoff}:${relevanceVersion}:social-3:${handle}`;
   expire.run(now());
   const hit=cached.get(key,now());
   if(hit)return Promise.resolve(JSON.parse(hit.body));

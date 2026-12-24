@@ -86,11 +86,11 @@ test('publication overlay preserves evidence and sourced recurring profiles',asy
   assert.equal(new Set(edition.contributors.map(row=>row.id)).size,edition.contributors.length);
   assert.ok(edition.statistics.every(row=>row.coverage==='partial'&&row.unit==='rows'&&row.endExclusive===cutoff));
 });
-test('strict resumed pagination stops at the 1200-row history cap',async()=>{
-  const terms=Array.from({length:1201},(_,i)=>({...atom,term_id:'0x'+String(i).padStart(64,'0')}));
-  const rows=terms.slice(0,1198);
+test('strict resumed pagination stops at the 3000-row history cap',async()=>{
+  const terms=Array.from({length:3001},(_,i)=>({...atom,term_id:'0x'+String(i).padStart(64,'0')}));
+  const rows=terms.slice(0,2998);
   const prior={address,cutoff,streams:{
-    atoms:{rows,status:'page_cap',pages:12,cursor:rows.at(-1).term_id},
+    atoms:{rows,status:'page_cap',pages:30,cursor:rows.at(-1).term_id},
     triples:{rows:[],status:'exhausted',pages:1},
     deposits:{rows:[],status:'exhausted',pages:1},
     redemptions:{rows:[],status:'exhausted',pages:1},
@@ -99,10 +99,10 @@ test('strict resumed pagination stops at the 1200-row history cap',async()=>{
   const state=await retrieveWallet(address,{strict:true,resume:prior,request:async q=>{
     calls++;
     assert.match(q,/limit:2/);
-    return {data:{atoms:terms.slice(1198,1200)}};
+    return {data:{atoms:terms.slice(2998,3000)}};
   }});
   assert.equal(calls,1);
-  assert.equal(state.streams.atoms.rows.length,1200);
+  assert.equal(state.streams.atoms.rows.length,3000);
   assert.equal(state.streams.atoms.status,'history_cap');
 });
 test('an incomplete zero quantity does not become an on-chain card',async()=>{
