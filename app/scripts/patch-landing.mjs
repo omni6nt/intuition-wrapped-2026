@@ -32,7 +32,7 @@ export function patchLandingMarkup(source) {
   source = replaceRequired(
     source,
     '</main>',
-    '</main><button id="sound-toggle" type="button" aria-label="Play background soundtrack" aria-pressed="false" title="Turn background sound on"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="sound-slash" d="m16 8 6 8"/></svg></button>',
+    '</main><button id="sound-toggle" type="button" aria-label="Play background soundtrack" aria-pressed="false" title="Turn background sound on"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="sound-slash" d="M3 4l16 16M19 4 3 20"/></svg></button>',
     'global sound control location'
   );
 

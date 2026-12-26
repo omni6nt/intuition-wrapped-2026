@@ -136,6 +136,13 @@ const finalControlsStyle='<style id="final-entry-controls">'+[
  '#gateway .dismiss,#gathering .dismiss,#cy-exit,#cy-close-share,#studio #studio-close,#jexit{display:grid;place-items:center;box-sizing:border-box;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:#f4f1ff;font:500 32px/1 "Space Grotesk",Arial,sans-serif;cursor:pointer;opacity:1;transition:background .16s,border-color .16s}#gateway .dismiss,#gathering .dismiss{right:12px;top:10px;z-index:2}#cy-exit{font-size:32px}#cy-close-share,#studio #studio-close{right:12px;top:10px}#gateway .dismiss:hover,#gateway .dismiss:focus-visible,#gathering .dismiss:hover,#gathering .dismiss:focus-visible,#cy-exit:hover,#cy-exit:focus-visible,#cy-close-share:hover,#cy-close-share:focus-visible,#studio #studio-close:hover,#studio #studio-close:focus-visible,#jexit:hover,#jexit:focus-visible{background:#302a48;border-color:#c5b5ff;outline:none}',
 ].join('')+'</style>';
 html+=finalControlsStyle;
+// The rules above sit at the very end of a large page. Repeat the sound button's
+// beside the button, and start its script early, so it shows and works while
+// the rest is still downloading.
+const soundRules=finalControlsStyle.slice(finalControlsStyle.indexOf('#sound-toggle{'),finalControlsStyle.indexOf('#gateway .dismiss,'));
+const soundAt=html.indexOf('<button id="sound-toggle"'), soundEnd=html.indexOf('</button>',soundAt)+9;
+assert.ok(soundAt>0&&soundRules.startsWith('#sound-toggle{'),'Missing early sound control');
+html=html.slice(0,soundEnd)+'<style>'+soundRules+'@media(hover:none){#sound-toggle:hover,#sound-toggle:focus-visible{background:transparent!important;border-color:transparent!important}}</style><script type="module" async src="./app/soundtrack.mjs"></script>'+html.slice(soundEnd);
 assert.ok(html.includes('<script type="module" src="./app/release-runtime.mjs">'),'Missing release module in implicit HTML head');
 // The approved Integrated V5 renderer retains this illustrative timeline
 // scaffold, but production replaces its gateway inputs with observed wallet
