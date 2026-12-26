@@ -6,6 +6,8 @@ import {createHash} from 'node:crypto';
 const dist=new URL('../dist/',import.meta.url);
 const output=new URL('../../.vercel/output/',import.meta.url);
 const staticRoot=new URL('static/',output);
+// Start empty so files from earlier builds are never uploaded again.
+await rm(staticRoot,{recursive:true,force:true});
 await mkdir(staticRoot,{recursive:true});
 const files=[
  'index.html','collective-preview.html','methodology.html','methodology.css','social-preview.png','social-preview-2026.jpg','audio/intuition_soundtrack.mp3','vendor/',
