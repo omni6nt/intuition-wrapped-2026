@@ -150,7 +150,7 @@ await write('methodology.html',await readFile(new URL('production/methodology.ht
 await write('methodology.css',await readFile(new URL('production/methodology.css',repo)));
 await write('social-preview.png',await readFile(new URL('production/social-preview-approved-2026.png',repo)));
 await write('social-preview-2026.jpg',await sharp(await readFile(new URL('production/social-preview-approved-2026.png',repo))).jpeg({quality:82,mozjpeg:true,chromaSubsampling:'4:2:0'}).toBuffer());
-await write('audio/intuition_cosmic_funk_loop.wav',await readFile(new URL('assets/audio/intuition_cosmic_funk_loop.wav',delivery)));
+await write('audio/intuition_soundtrack.mp3',await readFile(new URL('assets/audio/intuition_soundtrack.mp3',delivery)));
 const hashes=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .filter(([,attrs])=>!/(?:^|\s)src\s*=/i.test(attrs))
   .map(([,attrs,body])=>"'sha256-"+createHash('sha256').update(body.replace(/\r\n?/g,'\n')).digest('base64')+"'");

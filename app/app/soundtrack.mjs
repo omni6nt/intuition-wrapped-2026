@@ -1,10 +1,10 @@
 if(typeof document!=='undefined'){
 const toggle=document.querySelector('#sound-toggle');
 if(toggle){
-  const audio=new Audio(new URL('../audio/intuition_cosmic_funk_loop.wav',import.meta.url));
+  const audio=new Audio(new URL('../audio/intuition_soundtrack.mp3',import.meta.url));
   audio.loop=true;
   audio.preload='none';
-  audio.volume=.12;
+  audio.volume=.18;
   let playing=false,pending=false,pausedByUser=false;
   try{pausedByUser=localStorage.getItem('wrapped-sound')==='off';}catch{}
   const paint=()=>{
