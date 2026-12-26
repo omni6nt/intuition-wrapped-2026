@@ -1,5 +1,13 @@
 # Project status
 
+## Latest launch audit — 2026-12-25
+
+- GitHub source backup: private `https://github.com/omni6nt/intuition-wrapped-2026`, branch `main`, commit `bbc6d4181c0a699b02f8b9efc1324c09de5b5427`. Credentials, `node_modules`, SQLite, old `.bak` files and historical backup directories were excluded.
+- Vercel: deployment `dpl_8jCscsrjdFB364xx1tUC8kbTFena` was verified READY at `https://intuition-wrapped-2026-e2gg1myvb-omni-d56b.vercel.app`, aliased to `https://intuition-wrapped-2026.vercel.app/` under `omni-d56b`. Hosted HTTP 200 checks passed for root, collective preview, methodology, social JPG, soundtrack WAV and runtime module. The 79,382-byte JPG is available and the owner confirms social preview works.
+- Local release checks after the Node-safe soundtrack import guard: `npm run check` passed, `npm run build:production` passed, `npm test` passed 119/119 (0 failed, 0 skipped). The local follow-up build has not been redeployed. Headless browser verification stalled without producing evidence; do not count it as a pass. Owner reports mobile is currently working; physical-device validation is still pending.
+- Performance finding: generated `app/dist/index.html` is 8,164,650 bytes, with inline scripts up to about 4.32 MB, 1.61 MB, 1.17 MB and 0.94 MB. The opening intro timer is six seconds and gates the first reveal. These are the strongest identified causes for the reported slow/blank-feeling first visit. The 10.59 MB soundtrack is lazy-loaded and does not explain initial HTML loading. Recommended next engineering task is a careful lazy split of large experience/data assets, then evaluate shortening the curtain without changing approved artwork/design.
+- Social history was removed from the public product direction; do not re-enable it. All earlier notes in this file about pending Vercel deployment or an unpublished social image are historical and superseded by this audit section.
+
 - Existing collective and personal visual acceptance is retained. The exact approved two-sphere robot renderer is in `app/app/release-artwork.mjs`. All other renderers were preserved.
 - Approvals remain in `reference` and the prior Final Acceptance Candidate. Cosmic Violet theme and collectible colors remain implemented through the existing build.
 - Verified authenticated, no-history provider probes. TwexAPI returned HTTP 200 and a numeric prepaid balance of 20,000. Apify returned HTTP 200 with a $5 account cap and $0 usage for the current cycle. InsightSocial returned HTTP 200 and a free plan with 600 total credits, including 100 pack credits. The strict adapter refuses the mixed InsightSocial balance. A balance alone does not establish the absence of payment or top-up capability.

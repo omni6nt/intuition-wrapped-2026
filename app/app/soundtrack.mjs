@@ -1,3 +1,4 @@
+if(typeof document!=='undefined'){
 const toggle=document.querySelector('#sound-toggle');
 if(toggle){
   const audio=new Audio(new URL('../audio/intuition_cosmic_funk_loop.wav',import.meta.url));
@@ -29,4 +30,5 @@ if(toggle){
     if(!pausedByUser&&!playing)void start();
   },{capture:true});
   paint();
+}
 }
