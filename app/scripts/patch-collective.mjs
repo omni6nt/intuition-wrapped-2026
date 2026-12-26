@@ -108,8 +108,8 @@ export function patchCollective(input,assetData,publicUrl,approved) {
    "}",
    ""
  ].join('\n')+s.slice(tail);
- s=patch(s,"function open(){root.hidden=false;idx=prev=0;","function open(){root.hidden=false;document.querySelector('main').inert=true;$('skip').inert=true;idx=prev=0;lastChapterDots=null;chapterOrigin=null;");
- s=patch(s,"function close(){root.hidden=true;cancelAnimationFrame(frame);$('our').focus()}","function close(){root.hidden=true;document.querySelector('main').inert=false;$('skip').inert=false;cancelAnimationFrame(frame);$('our').focus()}");
+ s=patch(s,"function open(){root.hidden=false;idx=prev=0;","function open(){root.hidden=false;document.querySelector('main').inert=true;idx=prev=0;lastChapterDots=null;chapterOrigin=null;");
+ s=patch(s,"function close(){root.hidden=true;cancelAnimationFrame(frame);$('our').focus()}","function close(){root.hidden=true;document.querySelector('main').inert=false;cancelAnimationFrame(frame);$('our').focus()}");
  const parent="const CY_DATA=";
  s=patch(s,parent,"const releaseData="+JSON.stringify(assetData)+";\n"+parent);
  s=patch(s,'memoryAssets["8004scan-icon"]=', "memoryAssets['flagship-beta-feature']=releaseData.betaPreview;\n"+'memoryAssets["8004scan-icon"]=');

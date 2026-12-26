@@ -28,6 +28,10 @@ export function patchWallet(scripts,publicUrl){
 
   let personal=scripts[5];
 
+  personal=personal.replace("q('#jprev').hidden=idx===0;","q('#jprev').hidden=idx===0;");
+  personal=personal.replace("q('#jnext').hidden=idx===6;","q('#jnext').hidden=false;q('#jnext').textContent=idx===6?'Create share card →':'Next →';");
+  personal=personal.replace("q('#jnext').onclick=()=>{let old=idx;idx=Math.min(6,idx+1);const source=window.wrappedCapture?.(old);render();if(old!==6&&idx!==6)window.wrappedMorph?.(old,idx,null,0,source);q(idx===6?'#legacy-create':'#jnext').focus()};","q('#jnext').onclick=()=>{if(idx===6){q('#legacy-create').click();return}let old=idx;idx=Math.min(6,idx+1);const source=window.wrappedCapture?.(old);render();if(old!==6&&idx!==6)window.wrappedMorph?.(old,idx,null,0,source);q('#jnext').focus()};");
+
   personal=between(personal,'function dates(','function render(){',[
     "let identityAvailable=false;",
     "window.openJourney=(state,p,t)=>{",
@@ -50,11 +54,17 @@ export function patchWallet(scripts,publicUrl){
 
   personal=personal.replaceAll("if(old!==6&&idx!==6)window.wrappedMorph?.","window.wrappedMorph?.");
 
+  personal=personal.replace("q('#jprev').hidden=idx===0;","q('#jprev').hidden=idx===0;");
+  personal=personal.replace("q('#legacy-create').hidden=idx!==6;","q('#legacy-create').hidden=true;");
+  personal=personal.replace("q('#jnext').hidden=idx===6;","q('#jnext').hidden=false;q('#jnext').textContent=idx===6?'Create share card →':'Next →';");
+  personal=personal.replace("q('#jnext').onclick=()=>{let old=idx;idx=Math.min(6,idx+1);const source=window.wrappedCapture?.(old);render();window.wrappedMorph?.(old,idx,null,0,source);q(idx===6?'#legacy-create':'#jnext').focus()};","q('#jnext').onclick=()=>{if(idx===6){q('#legacy-create').click();return}let old=idx;idx=Math.min(6,idx+1);const source=window.wrappedCapture?.(old);render();window.wrappedMorph?.(old,idx,null,0,source);q('#jnext').focus()};");
+
   personal=replace(personal,"q('#jfacts').replaceChildren(...facts.map","q('#jfacts').replaceChildren(...(facts.length?facts:[['Unavailable','Source coverage']]).map");
 
   personal=replace(personal,"q('#jdesc');detail.hidden=idx!==0&&idx!==5&&idx!==6","q('#jdesc');detail.hidden=idx!==0&&idx!==3&&idx!==5&&idx!==6");
 
   personal=replace(personal,"body.classList.remove('enter');","body.scrollTop=0;body.classList.remove('enter');");
+
 
   scripts[5]=personal;
 
@@ -164,7 +174,9 @@ export function patchWalletMarkup(markup){
     .replace(/Enter (?:a|your) wallet address(?:,? an X username,? or both| or X username)/gi,'Enter a public Intuition wallet address')
     .replace(/Wallet address \(optional\)/gi,'Public Intuition wallet address')
     .replace(/X username \(optional\)/gi,'')
-    .replace(/<form id="identity-form"(?: novalidate)?>/,'<form id="identity-form"><p class="release-source-note">Enter your public Intuition wallet address to discover your year.</p>')
+    .replace(/<form id="identity-form"(?: novalidate)?>/,'<form id="identity-form">')
+    .replace(/<input\b(?=[^>]*\bid=["']wallet-input["'])[^>]*>/i,'<div class="wallet-input-wrap">$&<button id="wallet-clear" type="button" aria-label="Clear wallet address" hidden>×</button></div>')
+    .replace(/<div class="hint">[^<]*<\/div>/i,'')
     .replace('<label for="caption">','<label class="production-card-palette">Palette <select id="personal-palette"><option value="0">Cosmic Violet</option><option value="1">Azure</option><option value="2">Magenta</option><option value="3">Silver &amp; Amber</option></select></label><label for="caption">')
     .replace('width="1080" height="1350"></div><div class="fields"','width="2160" height="2700"></div><div class="fields"')
     .replace('Attach the downloaded PNG in X. This preview uses illustrative data.','Attach the downloaded PNG manually in X.');

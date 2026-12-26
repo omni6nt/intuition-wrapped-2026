@@ -66,25 +66,28 @@ async function retrieveSocial(handle,signal){
 
 export function installWalletGateway(){
   const form=document.querySelector('#identity-form'), input=document.querySelector('#wallet-input'), social=document.querySelector('#social-input');
+  const clear=document.querySelector('#wallet-clear');
   const dialog=document.querySelector('#gateway'), submit=form.querySelector('.reveal');
   const error=form.querySelector('.error'), loading=document.querySelector('#gathering');
-  const info=document.querySelector('#load-detail'), main=document.querySelector('main'), skip=document.querySelector('#skip');
+  const info=document.querySelector('#load-detail'), main=document.querySelector('main');
   let request=null;
   function sync() {
     const value=input.value.trim(), handle=social?.value.trim()??'';
+    if(clear)clear.hidden=!value;
     const validWallet=walletPattern.test(value), validHandle=normalizeX(handle);
     submit.disabled=Boolean(value&&!validWallet||handle&&!validHandle||!value&&!handle);
     error.textContent=value&&!validWallet?'Enter a public 0x address with 40 hexadecimal characters.':handle&&!validHandle?'Use an X username with 1–15 letters, numbers or underscores.':'';
   }
   const release=()=>{
     request?.abort();request=null;
-    loading.hidden=true;main.inert=false;skip.inert=false;
+    loading.hidden=true;main.inert=false;
   };
   function reopen(){
     release();if(!dialog.open)dialog.showModal();sync();input.focus();
   }
   document.querySelector('#my').onclick=()=>{dialog.showModal();sync();input.focus();};
   document.querySelector('#gateway .dismiss').onclick=()=>dialog.close();
+  clear?.addEventListener('click',()=>{input.value='';sync();input.focus();});
   form.addEventListener('input',sync);
   document.querySelector('#gathering .dismiss').onclick=reopen;
   document.querySelector('#gathering .back').onclick=reopen;
@@ -94,7 +97,7 @@ export function installWalletGateway(){
     const handle=null;
     const address=input.value.trim();
     const id=new AbortController();request=id;
-    dialog.close();loading.hidden=false;main.inert=true;skip.inert=true;
+    dialog.close();loading.hidden=false;main.inert=true;
     document.querySelector('#gathering .dismiss').focus();
     info.textContent=address?'Reading the public index. No signature is required.':'Searching available public X history.';
     const clock=performance.now();

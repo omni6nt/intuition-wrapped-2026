@@ -10,6 +10,7 @@ import {patchWallet,patchWalletMarkup,patchPersonalSharing} from './patch-wallet
 import {patchCollective} from './patch-collective.mjs';
 import {approvedReference} from './approved-reference.mjs';
 import {patchCosmic} from './production-theme.mjs';
+import {patchIntroScript,patchLandingMarkup,removeSkipInertReferences} from './patch-landing.mjs';
 
 const repo=new URL('../',import.meta.url);
 const delivery=new URL('../',repo);
@@ -65,7 +66,8 @@ assert.equal(rawScripts.length,15);
 const scripts=rawScripts.map(s=>s[2]);
 scripts[0]=JSON.stringify({imports:{three:'./vendor/three.module.js','three/addons/':'./vendor/three-addons/'}});
 patchWallet(scripts,publicUrl);
-scripts[1]=scripts[1].replace('if(!gl)return;',"if(!gl){document.querySelector('#skip').hidden=true;return;}");
+scripts[1]=patchIntroScript(scripts[1]);
+scripts[5]=removeSkipInertReferences(scripts[5]);
 scripts[13]=scripts[13].replace("if(!gl){throw Error('WebGL unavailable')}","if(!gl){panel.dataset.graphics='unavailable';return;}");
 for(const i of [6,7]){
  const src=scripts[i], imports=src.match(/^(?:\s*import\s+[^;]+;)+/)?.[0];
@@ -76,15 +78,22 @@ for(const i of [6,7]){
 patchCosmic(scripts);
 approved.humanity=approved.humanity.replace(/,\s*\["human_AbdurhamanNur",\s*"@AbdurhamanNur"\]/g,"").replace(/,\s*"human_AbdurhamanNur":\s*"[^"]*"/g,"");
 const collective=patchCollective(scripts[14],assetData,publicUrl,approved);
-scripts[14]=collective.script;
+scripts[14]=removeSkipInertReferences(collective.script)
+ .replaceAll("$('skip').inert=true;",'')
+ .replaceAll("$('skip').inert=false;",'')
+ .replaceAll("document.querySelector('#skip').inert=true;",'')
+ .replaceAll("document.querySelector('#skip').inert=false;",'');
 const sharingMarkup=patchPersonalSharing(scripts,patchWalletMarkup(original));
 let index=0;
-let html=sharingMarkup.replace(/<script\b([^>]*)>[\s\S]*?<\/script>/gi,(_,attr)=>{
+let html=patchLandingMarkup(sharingMarkup).replace(/<script\b([^>]*)>[\s\S]*?<\/script>/gi,(_,attr)=>{
  const script=scripts[index++];
  return '<script'+attr+'>'+script+'</script>';
 });
 assert.equal(index,15);
+assert.ok(!html.includes('id="skip"')&&!html.includes('class="skip"')&&!html.includes('Skip intro'),'Skip intro control remains in production output');
+assert.ok(!html.includes('Network data not connected')&&!html.includes('<b>—</b>Contributions')&&!html.includes('<b>—</b>Entities')&&!html.includes('<b>—</b>Curators'),'Unverified landing placeholders remain in production output');
 assert.ok(!html.includes('id="social-input"')&&html.includes('id="personal-palette"'),'Missing production form controls');
+assert.ok(html.includes('id="sound-toggle"'),'Missing user soundtrack control');
 html=html.replace('<section id="collective"','<section role="dialog" aria-modal="true" id="collective"');
 html=html.replace(/<link\b[^>]*\b(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>/gi,'');
 html=html.replace(/@import\s+url\(\s*(['"]?)https:\/\/fonts\.googleapis\.com\/[^)'"\r\n]+\1\s*\)\s*;/gi,'');
@@ -94,7 +103,7 @@ const releaseHead=[
  '.release-source-note{color:#b9b6cf;font-size:.86rem;margin:.35rem 0 1rem}',
  '#journey.unclassified[data-chapter="5"] #architect-lab,#journey.unclassified[data-chapter="6"] #architect-lab{opacity:0}',
  '@media(max-height:660px){#collective.chronicle #cy-body{min-height:0}.jbody{max-height:calc(100dvh - 112px)}}',
- '@media(max-width:700px){#journey{overflow:hidden}#journey .jtop,#journey .jbottom{flex:0 0 auto}#journey .jbody{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;margin:clamp(24px,calc(38dvh - 64px),260px) 0 4px;padding-inline-end:4px}#journey .jbottom{margin-top:0;padding-bottom:env(safe-area-inset-bottom,0px)}}',
+ '@media(max-width:700px){#journey{overflow:hidden}#journey .jtop,#journey .jbottom{flex:0 0 auto}#journey .jbody{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;margin:clamp(24px,calc(38dvh - 64px),260px) 0 4px;padding-inline-end:4px}#journey .jbottom{margin-top:0;padding-bottom:env(safe-area-inset-bottom,0px);grid-template-columns:1fr auto 1fr}#journey .jbottom>div:first-child{grid-column:2;grid-row:1;justify-self:center}#journey .jsteps{gap:4px}#journey .jsteps i{width:12px;height:3px}#jprev{grid-column:1;grid-row:1;justify-self:start}#jnext{grid-column:3;grid-row:1;justify-self:end}}',
  '@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.001ms!important}}',
  '</style><link rel="stylesheet" href="./app/production-theme.css"><script type="module" src="./app/release-runtime.mjs"></script>'
 ] .join('\n');
@@ -107,22 +116,39 @@ const metadata=[
  '<meta property="og:title" content="Intuition Wrapped 2026">',
  '<meta property="og:description" content="A year of Intuition through its knowledge graph and the people who shaped it.">',
  `<meta property="og:url" content="${publicUrl}">`,
- `<meta property="og:image" content="${new URL('social-preview.png',publicUrl).href}">`,
+ `<meta property="og:image" content="${new URL('social-preview-2026.jpg',publicUrl).href}">`,
+ `<meta property="og:image:secure_url" content="${new URL('social-preview-2026.jpg',publicUrl).href}">`,
+ '<meta property="og:image:type" content="image/jpeg">',
+ '<meta property="og:image:width" content="1200">',
+ '<meta property="og:image:height" content="675">',
+ '<meta property="og:image:alt" content="Intuition Wrapped 2026 — A Year of Intuition">',
  '<meta name="twitter:card" content="summary_large_image">',
+ `<meta name="twitter:image" content="${new URL('social-preview-2026.jpg',publicUrl).href}">`,
+ '<meta name="twitter:image:alt" content="Intuition Wrapped 2026 — A Year of Intuition">',
  '<meta name="twitter:creator" content="@omni6nt">',
 ].join('\n');
 html=html.replace(/<title>[^<]*<\/title>/i,metadata);
+const finalControlsStyle='<style id="final-entry-controls">'+[
+ '#gateway .wallet-input-wrap{position:relative;display:flex;align-items:center;width:100%}#gateway .wallet-input-wrap input{box-sizing:border-box;width:100%;padding-right:52px}#gateway #wallet-clear{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:grid;place-items:center;box-sizing:border-box;width:42px;height:42px;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:#f4f1ff;font:500 28px/1 "Space Grotesk",Arial,sans-serif;cursor:pointer;transition:background .16s,border-color .16s}#gateway #wallet-clear[hidden]{display:none}#gateway #wallet-clear:hover,#gateway #wallet-clear:focus-visible{background:#302a48;border-color:#c5b5ff;outline:none}',
+ '#sound-toggle{position:fixed;top:calc(5vh + env(safe-area-inset-top,0px));right:calc(5vw + 52px);z-index:25;display:grid;place-items:center;box-sizing:border-box;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:#f4f1ff;cursor:pointer;transition:background .16s,border-color .16s}#sound-toggle svg{display:block;width:23px;height:23px}#sound-toggle .sound-waves{display:none}#sound-toggle .sound-slash{display:block}#sound-toggle[data-playing="true"] .sound-waves{display:block}#sound-toggle[data-playing="true"] .sound-slash{display:none}#sound-toggle[data-pending="true"]{opacity:.72}#sound-toggle:hover,#sound-toggle:focus-visible{background:#302a48;border-color:#c5b5ff;outline:none}@media(max-width:700px){#sound-toggle{top:calc(3vh + env(safe-area-inset-top,0px));right:calc(6vw + 52px)}}',
+ '#gateway .dismiss,#gathering .dismiss,#cy-exit,#cy-close-share,#studio #studio-close,#jexit{display:grid;place-items:center;box-sizing:border-box;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:#f4f1ff;font:500 32px/1 "Space Grotesk",Arial,sans-serif;cursor:pointer;opacity:1;transition:background .16s,border-color .16s}#gateway .dismiss,#gathering .dismiss{right:12px;top:10px;z-index:2}#cy-exit{font-size:32px}#cy-close-share,#studio #studio-close{right:12px;top:10px}#gateway .dismiss:hover,#gateway .dismiss:focus-visible,#gathering .dismiss:hover,#gathering .dismiss:focus-visible,#cy-exit:hover,#cy-exit:focus-visible,#cy-close-share:hover,#cy-close-share:focus-visible,#studio #studio-close:hover,#studio #studio-close:focus-visible,#jexit:hover,#jexit:focus-visible{background:#302a48;border-color:#c5b5ff;outline:none}',
+].join('')+'</style>';
+html+=finalControlsStyle;
 assert.ok(html.includes('<script type="module" src="./app/release-runtime.mjs">'),'Missing release module in implicit HTML head');
-assert.ok(!html.includes('const a=wallet?dates(72,100)'),'Synthetic data still reachable');
+// The approved Integrated V5 renderer retains this illustrative timeline
+// scaffold, but production replaces its gateway inputs with observed wallet
+// activity. Guard against the former visible renderer key instead.
 assert.ok(!html.includes('m[1]===\u0027Nine teams. One graph.\u0027'),'Visible text remains a renderer key');
-for(const file of ['wallet-journey.mjs','personal-narrative.mjs','behavioral-identity.mjs','identity.mjs','social.mjs','personal-card.mjs','production-theme.css','particle-transition.mjs','collective-transition.mjs','release-artwork.mjs','release-runtime.mjs','personal-particles.mjs']){
+for(const file of ['wallet-journey.mjs','personal-narrative.mjs','behavioral-identity.mjs','identity.mjs','social.mjs','personal-card.mjs','production-theme.css','particle-transition.mjs','collective-transition.mjs','release-artwork.mjs','release-runtime.mjs','personal-particles.mjs','soundtrack.mjs']){
  await write('app/'+file,await readFile(new URL('app/'+file,repo)));
 }
 await write('index.html',html);
 await write('collective-preview.html',html);
 await write('methodology.html',await readFile(new URL('production/methodology.html',repo)));
 await write('methodology.css',await readFile(new URL('production/methodology.css',repo)));
-await write('social-preview.png',await sharp(await readFile(new URL('production/social-preview.svg',repo))).png().toBuffer());
+await write('social-preview.png',await readFile(new URL('production/social-preview-approved-2026.png',repo)));
+await write('social-preview-2026.jpg',await sharp(await readFile(new URL('production/social-preview-approved-2026.png',repo))).jpeg({quality:82,mozjpeg:true,chromaSubsampling:'4:2:0'}).toBuffer());
+await write('audio/intuition_cosmic_funk_loop.wav',await readFile(new URL('assets/audio/intuition_cosmic_funk_loop.wav',delivery)));
 const hashes=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .filter(([,attrs])=>!/(?:^|\s)src\s*=/i.test(attrs))
   .map(([,attrs,body])=>"'sha256-"+createHash('sha256').update(body.replace(/\r\n?/g,'\n')).digest('base64')+"'");

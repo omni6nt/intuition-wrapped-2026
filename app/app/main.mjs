@@ -60,7 +60,7 @@ function setMotion(){
 motionButton.onclick=()=>{enabled=!enabled;storage.set('wrapped-motion',enabled?'on':'off');setMotion();};
 reduced.addEventListener('change',()=>{if(storage.get('wrapped-motion')===null){enabled=!reduced.matches;setMotion();}});
 document.querySelector('#replay').onclick=startIntro;
-document.querySelector('#skipIntro').onclick=()=>finishIntro(true);
+
 setMotion();
 
 function mount({title,copy,kicker,mode='eye',warm=false,wide=false}){
@@ -347,7 +347,6 @@ function isControl(node){return !!node?.closest('button,a,input,select,textarea,
 addEventListener('hashchange',()=>{render();scrollTo(0,0);main.focus({preventScroll:true});});
 document.addEventListener('keydown',event=>{
   if(event.defaultPrevented||document.querySelector('dialog[open]'))return;
-  if(event.key==='Escape'&&!opening.hidden){finishIntro(true);return;}
   if(isControl(event.target)||event.altKey||event.ctrlKey||event.metaKey)return;
   if(event.key==='ArrowRight')nextBy(1);
   if(event.key==='ArrowLeft')nextBy(-1);

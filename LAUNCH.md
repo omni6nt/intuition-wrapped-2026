@@ -7,3 +7,13 @@ The approved trophy is preserved in source and local preview. It is author-made 
 Use the owner’s authenticated CLI and verify the selected project is on Hobby before linking or deploying. From the source root use `vercel whoami`, `vercel link --project intuition-wrapped-2026`, and `vercel deploy --prebuilt --prod`. Build `.vercel/output` using `npm run build:production` in `app` before deployment. Never add payment details or upgrade. If the target alias is taken, report the verified resulting alias. After deployment, verify HTTPS `/`, `/collective-preview.html`, `/methodology.html` and `/social-preview.png`, live wallet behavior, the exported PNGs, and X composer URL without posting. Record deployment ID and URL; use the last known good deployment for rollback.
 
 Physical phone acceptance remains pending. This revision uses targeted checks and preserves prior desktop and emulated-mobile evidence.
+
+
+## Social preview banner
+
+The approved banner is app/production/social-preview-approved-2026.png. It is built to /social-preview.png; Open Graph and Twitter cards point to that route and declare the 1200x675 PNG dimensions. npm run build:production passed and the source/dist/Vercel output files match. Publishing was attempted from Final-Production with vercel deploy --prebuilt --prod --yes --scope omni-d56b, but Vercel CLI 69.7.0 returned fetch failed; no new production deployment was created. Retry that exact command when the CLI can reach Vercel. After a successful deployment, verify the hosted PNG and social metadata; link previews may be cached by social platforms.
+
+
+## WhatsApp thumbnail size correction
+
+WhatsApp displayed text only because the prior social PNG was 1,077,631 bytes. The build now emits and points metadata at social-preview-2026.jpg (79,382 bytes, 1200x675); the original approved PNG remains preserved. Build passed and staged JPEG bytes match. Deploy the latest staged build from Final-Production with vercel deploy --prebuilt --prod --yes --scope omni-d56b, then verify https://intuition-wrapped-2026.vercel.app/social-preview-2026.jpg and page metadata. The clean URL to share remains https://intuition-wrapped-2026.vercel.app/.

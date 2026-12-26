@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const root=resolve(fileURLToPath(new URL('../dist/',import.meta.url)));
 const review=resolve(fileURLToPath(new URL('../review/',import.meta.url)));
 const references=resolve(fileURLToPath(new URL('../creative/references/',import.meta.url)));
-const types={'.html':'text/html; charset=utf-8','.mjs':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
+const types={'.html':'text/html; charset=utf-8','.mjs':'application/javascript; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
   '.json':'application/json; charset=utf-8','.ttf':'font/ttf','.png':'image/png','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8'};
 const port=Number(process.env.WRAPPED_PORT||4173);
 const server=createServer(async(req,res)=>{

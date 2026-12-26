@@ -1,6 +1,7 @@
 
 import { createFilmTransport } from './collective-transition.mjs';
 import './personal-card.mjs';
+import './soundtrack.mjs';
 import { agentParticle,gatewayParticle,vaultParticle,birthdayParticle } from './release-artwork.mjs';
 if(typeof window!=='undefined')window.makeV47FilmTransport=createFilmTransport;
 

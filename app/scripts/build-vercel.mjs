@@ -8,8 +8,8 @@ const output=new URL('../../.vercel/output/',import.meta.url);
 const staticRoot=new URL('static/',output);
 await mkdir(staticRoot,{recursive:true});
 const files=[
- 'index.html','collective-preview.html','methodology.html','methodology.css','social-preview.png','vendor/',
- ...['favicon.svg','release-runtime.mjs','wallet-journey.mjs','personal-narrative.mjs','behavioral-identity.mjs','engine.mjs','edition.mjs','bonding.mjs','identity.mjs','social.mjs','personal-card.mjs','production-theme.css','particle-transition.mjs','collective-transition.mjs','release-artwork.mjs','personal-particles.mjs'].map(name=>'app/'+name),
+ 'index.html','collective-preview.html','methodology.html','methodology.css','social-preview.png','social-preview-2026.jpg','audio/intuition_cosmic_funk_loop.wav','vendor/',
+ ...['favicon.svg','release-runtime.mjs','wallet-journey.mjs','personal-narrative.mjs','behavioral-identity.mjs','engine.mjs','edition.mjs','bonding.mjs','identity.mjs','social.mjs','personal-card.mjs','production-theme.css','particle-transition.mjs','collective-transition.mjs','release-artwork.mjs','personal-particles.mjs','soundtrack.mjs'].map(name=>'app/'+name),
  'prototypes/blockchain/wallet-engine.mjs','prototypes/blockchain/connections.mjs','prototypes/metrics/metrics.mjs','prototypes/metrics/personality.mjs',
 ];
 function publicFootball(html){
