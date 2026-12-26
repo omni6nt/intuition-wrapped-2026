@@ -9,6 +9,7 @@ import {deriveNigeria} from '../app/release-artwork.mjs';
 import {patchWallet,patchWalletMarkup,patchPersonalSharing} from './patch-wallet.mjs';
 import {patchCollective} from './patch-collective.mjs';
 import {approvedReference} from './approved-reference.mjs';
+import {patchMobile} from './patch-mobile.mjs';
 import {patchCosmic} from './production-theme.mjs';
 import {patchIntroScript,patchLandingMarkup,removeSkipInertReferences} from './patch-landing.mjs';
 
@@ -94,6 +95,7 @@ assert.ok(!html.includes('id="skip"')&&!html.includes('class="skip"')&&!html.inc
 assert.ok(!html.includes('Network data not connected')&&!html.includes('<b>—</b>Contributions')&&!html.includes('<b>—</b>Entities')&&!html.includes('<b>—</b>Curators'),'Unverified landing placeholders remain in production output');
 assert.ok(!html.includes('id="social-input"')&&html.includes('id="personal-palette"'),'Missing production form controls');
 assert.ok(html.includes('id="sound-toggle"'),'Missing user soundtrack control');
+html=patchMobile(html);
 html=html.replace('<section id="collective"','<section role="dialog" aria-modal="true" id="collective"');
 html=html.replace(/<link\b[^>]*\b(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>/gi,'');
 html=html.replace(/@import\s+url\(\s*(['"]?)https:\/\/fonts\.googleapis\.com\/[^)'"\r\n]+\1\s*\)\s*;/gi,'');
