@@ -13,6 +13,22 @@ const patch=(s,a,b)=>{
  return s.replace(a,b);
 };
 
+export function patchCollectiveCloseLifecycle(s){
+ return patch(s,"function close(){root.hidden=true;cancelAnimationFrame(frame);$('our').focus()}",
+  "function close(){root.hidden=true;document.querySelector('main').inert=false;cancelAnimationFrame(frame);filmTransport?.reset();lastChapterDots=null;chapterOrigin=null;$('our').focus()}");
+}
+
+export function patchShareLifecycle(s){
+ s=patch(s,"let card,edition=-1,caption='';","let card,edition=-1,caption='',previewUrl=null;function releaseSharePreview(){if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;preview.removeAttribute('src');card=null;}");
+ s=patch(s,"function share(next=false){if(!dialog.open)dialog.showModal();if(card&&!next)return;try{",
+  "function share(next=false){if(!dialog.open)dialog.showModal();if(card&&!next)return;releaseSharePreview();try{");
+ s=patch(s,"preview.src=card.toDataURL('image/png');preview.classList.remove('fragment-reveal');void preview.offsetWidth;preview.classList.add('fragment-reveal');",
+  "card.toBlob(blob=>{if(!blob){$('cy-card-status').textContent='Artwork could not be generated.';return;}const url=URL.createObjectURL(blob);if(!dialog.open){URL.revokeObjectURL(url);return;}previewUrl=url;preview.src=url;preview.classList.remove('fragment-reveal');void preview.offsetWidth;preview.classList.add('fragment-reveal');},'image/png');");
+ s=patch(s,"$('cy-close-share').onclick=()=>dialog.close();",
+  "dialog.addEventListener('close',releaseSharePreview);$('cy-close-share').onclick=()=>{dialog.close();releaseSharePreview();$('cy-next').focus();};");
+ return s;
+}
+
 export function montageFrom(source){
  const literal=source.match(/const montage=(\[\[.*?\]\]);/s)?.[1];
  assert.ok(literal,'V47 montage not found');
@@ -109,7 +125,7 @@ export function patchCollective(input,assetData,publicUrl,approved) {
    ""
  ].join('\n')+s.slice(tail);
  s=patch(s,"function open(){root.hidden=false;idx=prev=0;","function open(){root.hidden=false;document.querySelector('main').inert=true;idx=prev=0;lastChapterDots=null;chapterOrigin=null;");
- s=patch(s,"function close(){root.hidden=true;cancelAnimationFrame(frame);$('our').focus()}","function close(){root.hidden=true;document.querySelector('main').inert=false;cancelAnimationFrame(frame);$('our').focus()}");
+ s=patchCollectiveCloseLifecycle(s);
  const parent="const CY_DATA=";
  s=patch(s,parent,"const releaseData="+JSON.stringify(assetData)+";\n"+parent);
  s=patch(s,'memoryAssets["8004scan-icon"]=', "memoryAssets['flagship-beta-feature']=releaseData.betaPreview;\n"+'memoryAssets["8004scan-icon"]=');
@@ -132,8 +148,9 @@ export function patchCollective(input,assetData,publicUrl,approved) {
  s=patch(s,"let post=caption+'\\n\\nDiscover your Intuition Wrapped 2026.';","let post=\"A year of connecting dots, trusting the process and saying gTrust like it's a full-time job.\\n\\n2026 through the eyes of the @0xIntuition community.\\n\\nRelive our year. 👁\";");
  s=s.replace(/\.onclick=share(?=[;}])/g,'.onclick=()=>share(true)');
  s=s.replace(/\.onclick=\(\)=>share\(\)(?=[;}])/g,'.onclick=()=>share(true)');
- s=patch(s,"$('cy-close-share').onclick=()=>dialog.close();",[
-  "$('cy-close-share').onclick=()=>{dialog.close();$('cy-next').focus();};",
+ s=patchShareLifecycle(s);
+ s=patch(s,"$('cy-next').focus();};",[
+  "$('cy-next').focus();};",
   "if(location.pathname.endsWith('/collective-preview.html')||new URLSearchParams(location.search).has('collective'))queueMicrotask(open);",
   "if(/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).has('review')){",
   " window.wrappedReview={chapters:stableChapters,scenes:montage.map((row,index)=>({id:row[7],index,title:row[1],duration:row[5]})),chapter(index){if(root.hidden)open();set(index);},",
