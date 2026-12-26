@@ -115,9 +115,6 @@ export function installWalletGateway(){
         error.textContent=!address&&x?.status==='empty_in_scope'?'No relevant X activity was found in the available search results. Try another username or a wallet.':!address?'X history is unavailable in this edition. Retry later or enter a public Intuition wallet address.':result?.status==='empty_in_scope'?'No activity was found in the available index window. Try another wallet.':'The public index did not supply usable activity. Retry or explore A Year of Intuition.';
         return;
       }
-      // Let the ring finish forming before its particles move on.
-      await new Promise(done=>setTimeout(done,Math.max(0,3000-(performance.now()-clock))));
-      if(request!==id)return;
       request=null;loading.hidden=true;
       window.openJourney(state,window.walletLoadingPoints??[],(performance.now()-clock)/1000);
     }catch(e){
