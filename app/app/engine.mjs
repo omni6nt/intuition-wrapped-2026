@@ -14,17 +14,30 @@ export const version = 'wrapped-result/2';
 
 // Phones on mobile data are slow and drop requests. Allow for that, so part of a
 // wallet's history is never silently left out.
-export function graphBudget({ signal, maxRequests = 3000, maxMs = 150000, fetcher = fetch } = {}) {
+// The index also refuses a visitor who sends many requests in a short time. The browser
+// reports that as a plain network error, so every failed request waits longer each time.
+export const retryDelays = [3000, 10000, 25000];
+export function graphBudget({ signal, maxRequests = 3000, maxMs = 150000, fetcher = fetch, delays = retryDelays, onWait = () => {} } = {}) {
   const lifetime = AbortSignal.timeout(maxMs);
   const scope = signal ? AbortSignal.any([signal, lifetime]) : lifetime;
   let used = 0;
-  const pause = attempt => new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+  // Shared by all requests, so they hold back together instead of adding to the load.
+  let holdUntil = 0;
+  const pause = ms => new Promise((resolve, reject) => {
+    const stop = () => { clearTimeout(timer); reject(scope.reason); };
+    const timer = setTimeout(() => { scope.removeEventListener('abort', stop); resolve(); }, ms);
+    scope.addEventListener('abort', stop, { once: true });
+  });
+  const held = async () => {
+    for (let left; (left = holdUntil - Date.now()) > 0;) { scope.throwIfAborted(); await pause(left); }
+  };
   return {
     signal: scope,
     used: () => used,
     async request(query) {
       const endpoint = GRAPH;
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        await held();
         scope.throwIfAborted();
         if (used >= maxRequests) throw Error('Request budget reached');
         used++;
@@ -32,25 +45,26 @@ export function graphBudget({ signal, maxRequests = 3000, maxMs = 150000, fetche
           const response = await fetcher(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ query }), signal: AbortSignal.any([scope, AbortSignal.timeout(20000)]) });
           if (response.ok) return await response.json();
-          if (![429, 502, 503, 504].includes(response.status) || attempt === 2) {
+          if (![429, 502, 503, 504].includes(response.status) || attempt === delays.length) {
             throw Object.assign(Error('HTTP ' + response.status), { final: true });
           }
         } catch (error) {
-          if (error.final || scope.aborted || attempt === 2) throw error;
+          if (error.final || scope.aborted || attempt === delays.length || globalThis.navigator?.onLine === false) throw error;
         }
-        await pause(attempt);
+        holdUntil = Math.max(holdUntil, Date.now() + delays[attempt]);
+        if (delays[attempt] > 0) onWait();
       }
     },
   };
 }
-export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cutoff=edition.cutoff,useCache=true}={}) {
+export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cutoff=edition.cutoff,useCache=true,delays}={}) {
   const address=value.trim().toLowerCase();
   if (!walletPattern.test(address)) throw Error('Enter a public 0x address with 40 hexadecimal characters.');
   signal?.throwIfAborted();
   const key=version+':'+edition.id+':'+cutoff+':'+address;
   const hit=cache.get(key);
   if(useCache&&!fetcher&&hit&&performance.now()-hit.time<TTL) return hit.value;
-  const budget=graphBudget({signal,fetcher});
+  const budget=graphBudget({signal,fetcher,delays,onWait:()=>onProgress({waiting:true})});
   const raw=await retrieveWallet(address,{cutoff,pageSize:100,maxPages:1000,strict:true,request:budget.request,signal:budget.signal,onProgress,
     resume:useCache&&!fetcher?unfinished.get(key):undefined,
     });
@@ -60,7 +74,8 @@ export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cu
   const incomplete=Object.entries(raw.streams).filter(([,data])=>data.status==='source_error'||data.status==='cancelled').map(([name])=>name);
   if(useCache&&!fetcher){if(incomplete.length)unfinished.set(key,raw);else unfinished.delete(key);}
   let connections;
-  if(wallet.metrics.uniqueTerms>0&&!budget.signal.aborted){
+  // Nothing is shown until every stream has loaded, so leave this for the retry.
+  if(wallet.metrics.uniqueTerms>0&&!incomplete.length&&!budget.signal.aborted){
     onProgress({stream:'connections'});
     try { connections=await retrieveConnections(raw,{request:budget.request,maxTerms:100000,chunkSize:100,pageSize:100,maxPages:2000,strict:true}); }
     catch(error){ connections={coverage:'unavailable',issues:[error.message],edges:[]}; }

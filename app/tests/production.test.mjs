@@ -45,7 +45,7 @@ test('scoped empty and unreachable produce distinct result states',async()=>{
     return Response.json({data:{[stream]:[]}});
   };
   const empty=await generateWrapped(address,{fetcher});
-  const dead=await generateWrapped(address,{fetcher:async()=>new Response('',{status:429})});
+  const dead=await generateWrapped(address,{delays:[0,0,0],fetcher:async()=>new Response('',{status:429})});
   assert.equal(empty.status,'empty_in_scope');assert.equal(dead.status,'unavailable');
   assert.equal(dead.wallet.metrics.atomsCreated,null);
   assert.ok(walletChapters(dead).every(item=>!item.cards.length));
@@ -142,4 +142,34 @@ test('a wallet lookup only contacts the graph index',async()=>{
   globalThis.fetch=async(url,options)=>{hosts.add(new URL(url).host);return Response.json({data:{[key(JSON.parse(options.body).query)]:[]}});};
   try{await generateWrapped('0x'+'9'.repeat(40),{useCache:false});}finally{globalThis.fetch=original;}
   assert.deepEqual([...hosts],['mainnet.intuition.sh']);
+});
+
+test('a refused request waits, then the lookup carries on without losing anything',async()=>{
+  let calls=0,waits=0;
+  const budget=graphBudget({delays:[20,40,60],onWait:()=>waits++,fetcher:async()=>{
+    if(++calls<=2)throw new TypeError('Failed to fetch');
+    return Response.json({ok:true});
+  }});
+  const began=Date.now();
+  assert.deepEqual(await budget.request('{}'),{ok:true});
+  assert.equal(calls,3);assert.equal(waits,2);assert.ok(Date.now()-began>=55);
+});
+test('one refusal holds back every other request',async()=>{
+  const times=[];let first=true;
+  const budget=graphBudget({delays:[80],fetcher:async()=>{
+    times.push(Date.now());
+    if(first){first=false;throw new TypeError('Failed to fetch');}
+    return Response.json({});
+  }});
+  const began=Date.now(),a=budget.request('{}');
+  await new Promise(resolve=>setTimeout(resolve,10));
+  await Promise.all([a,budget.request('{}')]);
+  assert.equal(times.length,3);assert.ok(times.slice(1).every(time=>time-began>=75));
+});
+test('closing the lookup ends a wait at once',async()=>{
+  const control=new AbortController();
+  const budget=graphBudget({signal:control.signal,delays:[60000],fetcher:async()=>{throw new TypeError('Failed to fetch');}});
+  const waiting=budget.request('{}');
+  setTimeout(()=>control.abort(),20);
+  const began=Date.now();await assert.rejects(waiting);assert.ok(Date.now()-began<1000);
 });
