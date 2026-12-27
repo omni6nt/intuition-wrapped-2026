@@ -108,6 +108,12 @@ export function installWalletGateway(){
       }}).catch(()=>null):null;
       const result=await wallet; const x=null;
       if(request!==id)return;
+      // Never show part of a wallet's year as if it were all of it.
+      if(result?.incomplete?.length){
+        reopen();
+        error.textContent='The connection dropped before all your activity loaded. Tap again to continue.';
+        return;
+      }
       const observed=x?.status==='observed'?x:null;
       const state=(result?.status==='observed'?adaptWalletJourney(result,{social:observed,socialUnavailable:Boolean(handle&&!observed)}):null)??adaptSocialJourney(observed,{walletUnavailable:Boolean(address)});
       if(!state) {

@@ -8,27 +8,38 @@ export const explorer = 'https://explorer.intuition.systems';
 
 export const walletPattern = /^0x[0-9a-f]{40}$/i;
 const cache = new Map();
+// Records already fetched for a wallet whose lookup was cut short.
+const unfinished = new Map();
 const TTL = 10 * 60 * 1000;
 export const version = 'wrapped-result/2';
 
-export function graphBudget({ signal, maxRequests = 100, maxMs = 45000, fetcher = fetch } = {}) {
+// Phones on mobile data are slow and drop requests. Allow for that, so part of a
+// wallet's history is never silently left out.
+export function graphBudget({ signal, maxRequests = 100, maxMs = 150000, fetcher = fetch } = {}) {
   const lifetime = AbortSignal.timeout(maxMs);
   const scope = signal ? AbortSignal.any([signal, lifetime]) : lifetime;
   let used = 0;
+  const pause = attempt => new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
   return {
     signal: scope,
     used: () => used,
     async request(query) {
       const endpoint = GRAPH;
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; attempt < 3; attempt++) {
         scope.throwIfAborted();
         if (used >= maxRequests) throw Error('Request budget reached');
         used++;
-        const response = await fetcher(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query }), signal: AbortSignal.any([scope, AbortSignal.timeout(8500)]) });
-        if (response.ok) return response.json();
-        if (![502,503,504].includes(response.status) || attempt) throw Error('HTTP ' + response.status);
-        await new Promise(resolve => setTimeout(resolve, 300));
+        try {
+          const response = await fetcher(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query }), signal: AbortSignal.any([scope, AbortSignal.timeout(20000)]) });
+          if (response.ok) return await response.json();
+          if (![429, 502, 503, 504].includes(response.status) || attempt === 2) {
+            throw Object.assign(Error('HTTP ' + response.status), { final: true });
+          }
+        } catch (error) {
+          if (error.final || scope.aborted || attempt === 2) throw error;
+        }
+        await pause(attempt);
       }
     },
   };
@@ -43,9 +54,13 @@ export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cu
   const budget=graphBudget({signal,fetcher});
   const bondPromise=fetcher?Promise.resolve(null):readBondingClaims(address,{signal,cutoff});
   const raw=await retrieveWallet(address,{cutoff,pageSize:100,maxPages:30,strict:true,request:budget.request,signal:budget.signal,onProgress,
+    resume:useCache&&!fetcher?unfinished.get(key):undefined,
     });
   signal?.throwIfAborted();
   const wallet=summarizeWallet(raw);
+  // Streams lost to the network or the time limit. A retry continues from here.
+  const incomplete=Object.entries(raw.streams).filter(([,data])=>data.status==='source_error'||data.status==='cancelled').map(([name])=>name);
+  if(useCache&&!fetcher){if(incomplete.length)unfinished.set(key,raw);else unfinished.delete(key);}
   let connections;
   if(wallet.metrics.uniqueTerms>0&&!budget.signal.aborted){
     onProgress({stream:'connections'});
@@ -62,9 +77,9 @@ export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cu
     version,edition:edition.id,status:bondClaims?'observed':wallet.coverage==='unavailable'?'unavailable':
       wallet.indexedStreamsExhausted&&wallet.metrics.uniqueIndexedTransactions===0?'empty_in_scope':'observed',
     coverage:bondClaims?'partial':wallet.coverage,source:GRAPH,scope:wallet.scope,cutoff,asOf:new Date().toISOString(),
-    provenance:{source:GRAPH,chainId:1155,requests:budget.used()},issues,wallet,connections,bondClaims,inputs,personality,
+    provenance:{source:GRAPH,chainId:1155,requests:budget.used()},incomplete,issues,wallet,connections,bondClaims,inputs,personality,
   };
-  if(useCache&&!fetcher&&result.status==='observed'){
+  if(useCache&&!fetcher&&result.status==='observed'&&!incomplete.length){
     if(cache.size>=12)cache.delete(cache.keys().next().value);
     cache.set(key,{time:performance.now(),value:result});
   }
