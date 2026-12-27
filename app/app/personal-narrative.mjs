@@ -101,6 +101,8 @@ export function collectNarrativeMetrics(
 
       vaults: positive(m?.positiveDepositVaults),
 
+      backedTerms: positive(m?.backedTerms),
+
       creators: positive(c?.observedOtherCreators),
 
       depositors: positive(
@@ -203,7 +205,7 @@ export function buildPersonalNarrative(
     [x?.likes, 'Observed likes received'],
     [x?.views, 'Observed views received'],
     [x?.reposts, 'Observed reposts received'],
-    [w?.incoming, 'Deposited on your creations']
+    [w?.incoming, 'Total deposited on your creations']
   );
 
   const conviction = rows(

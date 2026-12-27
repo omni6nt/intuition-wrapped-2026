@@ -16,10 +16,11 @@ export function sourceScores(metrics){
  W.Architect=scale(a,20);
  W.Weaver=scale(t,20);
  // Both parts must be strong: many vaults, and most of what you touched backed with TRUST.
+ // A term can have two vaults, one for each curve, so the share counts terms.
  // The amount does not matter, so a big wallet has no advantage. Withdrawing lowers it by a
  // fifth at most, because that TRUST can include gains or deposits from before 2026.
  const put=n(w.depositedTrust),withdrawn=put>0?Math.min(1,n(w.redeemedTrust)/put):0;
- W.Believer=known(w.terms)&&terms>0?scale(v,60)*ratio(v,terms)*(1-.2*withdrawn):0;
+ W.Believer=known(w.terms)&&terms>0?scale(v,60)*ratio(n(w.backedTerms??v),terms)*(1-.2*withdrawn):0;
  W.Oracle=mean(scale(d,20),scale(s?d/s:0,1));
  W.Connector=avg(known(w.creators)?scale(c,30):null,known(w.depositors)?scale(d,30):null);
  W.Signal=avg(scale(s,30),created?ratio(s,created):null);

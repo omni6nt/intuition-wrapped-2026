@@ -13,7 +13,9 @@ An independent community look back at Intuition's 2026, built by [@omni6nt](http
 
 The address you enter is sent from your browser to Intuition's public graph index. Results stay in the page's memory, and share images are made on your device. Full details, including reporting dates and limits, are in [Methodology & privacy](https://intuition-wrapped-2026.vercel.app/methodology.html).
 
-This is a partial-year edition: figures are snapshots taken in December 2026.
+This is the full-year edition, covering all of 2026 (UTC).
+
+The community figures are collected once with `node scripts/final-figures.mjs` and saved in `app/data/final-2026.json`. The build stops if they are missing. To preview without them, set `WRAPPED_DRAFT=1`.
 
 ## Built with
 

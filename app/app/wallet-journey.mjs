@@ -51,7 +51,7 @@ function adaptJourney(result, social, unavailable = false) {
   const partial = Boolean(w && result.issues?.length);
   const source = w && social ? "Wallet and X" : w ? "Wallet" : "X";
   const scope = "Intuition Wrapped 2026" + (unavailable ? " Other source unavailable." : "") + (partial ? " · Some records could not be read, so totals may be lower than your real activity." : "");
-  return { address: w?.wallet, persona, secondary, scope, standout: narrative.standout, months: Array.from({length:12}, (_,i) => rhythm?.months?.["2026-"+String(i+1).padStart(2,"0")] ?? null), slides: narrative.slides, profile: { id: social?.handle ?? w?.wallet, metrics: narrative.metrics, badges: narrative.badges, identity: persona?.toLowerCase() ?? null, secondary, line: description, scope: (partial ? "Partial " + source.toLowerCase() : source) + " activity before " + cutoff + " UTC" } };
+  return { address: w?.wallet, persona, secondary, scope, standout: narrative.standout, months: Array.from({length:12}, (_,i) => rhythm?.months?.["2026-"+String(i+1).padStart(2,"0")] ?? null), slides: narrative.slides, profile: { id: social?.handle ?? w?.wallet, metrics: narrative.metrics, badges: narrative.badges, identity: persona?.toLowerCase() ?? null, secondary, line: description, scope: (partial ? "Partial " + source.toLowerCase() : source) + (cutoff === "2027-01-01" ? " activity in 2026 (UTC)" : " activity before " + cutoff + " UTC") } };
 }
 export function adaptWalletJourney(result, { socialUnavailable = false, social = null } = {}) {
   if (result?.status !== "observed") return null;

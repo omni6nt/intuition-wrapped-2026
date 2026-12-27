@@ -149,7 +149,7 @@ function coveragePage(){
   const root=mount({title:empty?'No indexed activity found':result.status==='unavailable'?'Wallet data unavailable':'Your reporting window',
     kicker:'My Wrapped',mode:'atom',copy:empty?'This address had no matching rows in the searched V1 GraphQL streams. TrustBonding and other activity may exist outside this lookup.':
     result.status==='unavailable'?'The public index could not supply usable wallet activity. Try again or explore the collective story.':
-      'This edition uses observed Intuition V1 index records through December 16, 2026 UTC. Some activity may be outside that scope.'});
+      'This edition uses observed Intuition V1 index records for all of 2026 (UTC). Some activity may be outside that scope.'});
   actions(root,button('Try again',()=>startLookup(lastWallet,{retry:true}),{primary:true}),link('Change wallet','#/my','button'),link('A Year of Intuition','#/year/intro','button'));
 }
 function nav(root,collection,index,prefix){
@@ -211,7 +211,7 @@ function myShare(){
   const m=result.wallet.metrics,p=result.personality;
   const rows=[['Atoms created',m.atomsCreated],['Triples created',m.triplesCreated],['Indexed transactions',m.uniqueIndexedTransactions]].filter(([,value])=>value>0);
   const detail=rows.map(([label,value])=>value+' '+label.toLowerCase()).join(' · ')||'Observed Intuition activity';
-  const base={address:result.wallet.wallet,note:'Observed V1 activity · through December 16, 2026 UTC'};
+  const base={address:result.wallet.wallet,note:'Observed V1 activity · all of 2026 UTC'};
   const templates=[
     {...base,label:'My 2026 Wrapped',title:'My 2026 Wrapped',detail,mode:'network'},
     {...base,label:'My On-chain Wrapped',title:'My On-chain Wrapped',detail,mode:'build'},

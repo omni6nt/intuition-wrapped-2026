@@ -21,6 +21,9 @@ test('both parts of Believer must be strong',()=>{
  assert.ok(believer({vaults:300,terms:1500})<.2);
  assert.ok(believer({vaults:5,terms:5})<.2);
 });
+test('Believer uses terms backed, not vaults, for its share',()=>{
+ assert.ok(believer({vaults:227,backedTerms:197,terms:202})<believer({vaults:227,backedTerms:202,terms:202}));
+});
 test('the size of a wallet does not change Believer',()=>{
  const at=depositedTrust=>believer({vaults:200,terms:210,depositedTrust,redeemedTrust:0});
  assert.equal(at(2),at(2000000));

@@ -10,6 +10,8 @@ import {patchWallet,patchWalletMarkup,patchPersonalSharing} from './patch-wallet
 import {patchCollective} from './patch-collective.mjs';
 import {approvedReference} from './approved-reference.mjs';
 import {removeFaces,removedFaces} from './removed-faces.mjs';
+import {finalFigures,markDraft,patchFinalFigures} from './final-edition.mjs';
+import {edition} from '../app/edition.mjs';
 import {patchMobile} from './patch-mobile.mjs';
 import {patchCosmic} from './production-theme.mjs';
 import {patchIntroScript,patchLandingMarkup,removeSkipInertReferences} from './patch-landing.mjs';
@@ -26,6 +28,8 @@ const three=join(tooling,'three'), font=join(tooling,'@fontsource-variable','spa
 const publicUrl=process.env.WRAPPED_PUBLIC_URL??'https://intuition-wrapped-2026.vercel.app/';
 assert.ok(!process.env.SOCIAL_ENABLED||process.env.SOCIAL_ENABLED==='false','No social provider is certified for zero expenditure');
 if(publicUrl){const u=new URL(publicUrl);assert.ok(u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash,'Use a public HTTPS share URL');}
+const figures=finalFigures({draft:process.env.WRAPPED_DRAFT==='1',cutoff:edition.cutoff,
+ saved:await readFile(new URL('data/final-2026.json',repo),'utf8').then(JSON.parse,e=>e.code==='ENOENT'?null:Promise.reject(e))});
 const b=await readFile(new URL('backup/Intuition-Wrapped-Collective-V47.html',delivery));
 assert.equal(digest(b),'215ee0357aa37565040fbf63c654655450ab2d5e6b9a2887d42dcde45da404f8');
 const original=b.toString('utf8');
@@ -82,7 +86,7 @@ const faces=removeFaces(approved.humanity);
 assert.ok(faces.names===removedFaces.size&&faces.pictures===removedFaces.size,'A removed community face was not found');
 approved.humanity=faces.source;
 const collective=patchCollective(scripts[14],assetData,publicUrl,approved);
-scripts[14]=removeSkipInertReferences(collective.script)
+scripts[14]=removeSkipInertReferences(patchFinalFigures(collective.script,figures))
  .replaceAll("$('skip').inert=true;",'')
  .replaceAll("$('skip').inert=false;",'')
  .replaceAll("document.querySelector('#skip').inert=true;",'')
@@ -154,6 +158,7 @@ assert.ok(!html.includes('m[1]===\u0027Nine teams. One graph.\u0027'),'Visible t
 for(const file of ['wallet-journey.mjs','personal-narrative.mjs','behavioral-identity.mjs','identity.mjs','social.mjs','personal-card.mjs','production-theme.css','particle-transition.mjs','collective-transition.mjs','release-artwork.mjs','release-runtime.mjs','personal-particles.mjs','soundtrack.mjs']){
  await write('app/'+file,await readFile(new URL('app/'+file,repo)));
 }
+if(figures.draft)html=markDraft(html);
 await write('index.html',html);
 await write('collective-preview.html',html);
 await write('methodology.html',await readFile(new URL('production/methodology.html',repo)));
@@ -168,5 +173,6 @@ const csp=["default-src 'self'","script-src 'self' "+hashes.join(' '),"style-src
 await write('_headers',['/*','  X-Content-Type-Options: nosniff','  Referrer-Policy: no-referrer','  Permissions-Policy: geolocation=(), microphone=(), camera=()',...['/','/index.html','/collective-preview.html'].flatMap(route=>[route,'  Content-Security-Policy: '+csp]),''].join('\n'));
 const manifest={source:{filename:'Intuition-Wrapped-Collective-V47.html',sha256:digest(b),bytes:b.length},approvedReferences:approved.files,scripts:rawScripts.map((s,i)=>({index:i,length:Buffer.byteLength(s[2]),sha256:digest(s[2]),module:/type="module"/.test(s[1])})),chapters:['Genesis','Knowledge','Conviction','The Year in Motion','Expansion','Humanity','Legacy'],personal:['Journey','Imprint','Resonance','Conviction','Connections','Identity','Legacy'],identitySculptures:['Architect','Weaver','Believer','Oracle','Connector','Signal','Explorer','Eternal'],film:collective.baseline,filmDurationSeconds:collective.baseline.reduce((n,m)=>n+m.duration,0),assets:{nigeria:{points:nigeria.length,sha256:digest(input)},sourceCampaign:{sha256:digest(campaign),leftSamples:brandLeft.length,rightSamples:brandRight.length},auditLogo:{available:!!audit,sha256:audit?digest(audit):null,samples:auditMark.length},betaGraphic:digest(beta),emrebel:approved.avatarSHA256},originalFunctionality:['Opening replay and skip','My Wrapped demonstrating illustrative gateway in baseline','Seven collective chapters and cinematic montage','Fixed Expansion orbits','Humanity focal eye and central portrait','Fragments modal and PNG export']};
 await writeFile(new URL('evidence/baseline-manifest.json',delivery),JSON.stringify(manifest,null,2)+'\n');
+if(figures.draft)console.log('DRAFT build. Preview it, but do not deploy it with --prod.');
 console.log('Built V47 release preview. '+collective.film.length+' scenes in '+manifest.filmDurationSeconds.toFixed(2)+' seconds.');
 

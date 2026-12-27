@@ -16,7 +16,7 @@ export const graphRequest=async query=>{
 };
 function validWindow(cutoff){
   const end=Date.parse(cutoff);
-  if(!(end>Date.parse(START)&&end<=Math.min(Date.now(),Date.parse('2027-01-01'))))throw Error('Invalid cutoff');
+  if(!(end>Date.parse(START)&&end<=Date.parse('2027-01-01')))throw Error('Invalid cutoff');
 }
 // Runs a task over every batch, a few batches at a time.
 async function eachLimited(items,limit,task){

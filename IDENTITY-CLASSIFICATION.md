@@ -6,7 +6,7 @@ Rules version `identity-2026.5`, in `app/app/behavioral-identity.mjs`. Each iden
 | --- | --- | --- |
 | Architect | Atoms created | 5 atoms |
 | Weaver | Triples created | 5 triples |
-| Believer | Vaults backed, multiplied by the share of touched terms that were backed. The amount of TRUST does not matter. Withdrawals lower it by a fifth at most. | 4 vaults |
+| Believer | Vaults backed, multiplied by the share of touched terms that were backed. A term counts once, even if both of its curves were backed. The amount of TRUST does not matter. Withdrawals lower it by a fifth at most. | 4 vaults |
 | Oracle | Wallets depositing on your creations | 3 wallets |
 | Connector | Creators you supported and wallets that supported you | 8 together |
 | Signal | How many of your creations others supported | 4 creations |

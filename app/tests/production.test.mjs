@@ -97,7 +97,7 @@ test('strict resumed pagination stops at the 3000-row history cap',async()=>{
     redemptions:{rows:[],status:'exhausted',pages:1},
   }};
   let calls=0;
-  const state=await retrieveWallet(address,{strict:true,rowCap:3000,resume:prior,request:async q=>{
+  const state=await retrieveWallet(address,{cutoff,strict:true,rowCap:3000,resume:prior,request:async q=>{
     calls++;
     assert.match(q,/limit:2/);
     return {data:{atoms:terms.slice(2998,3000)}};
@@ -172,4 +172,18 @@ test('closing the lookup ends a wait at once',async()=>{
   const waiting=budget.request('{}');
   setTimeout(()=>control.abort(),20);
   const began=Date.now();await assert.rejects(waiting);assert.ok(Date.now()-began<1000);
+});
+
+test('a term backed on both curves counts once towards Believer',async()=>{
+  const h=n=>'0x'+n.toString(16).padStart(64,'0');
+  const rows=Array.from({length:40},(_,i)=>({id:h(i+1)+'-1',sender_id:address,receiver_id:address,term_id:h(Math.floor(i/2)+1),
+    curve_id:String(i%2+1),created_at:'2026-12-28T00:00:00Z',transaction_hash:h(i+1),assets_after_fees:'1000000000000000000'}));
+  const result=await generateWrapped(address,{fetcher:async(url,options)=>{
+    const query=JSON.parse(options.body).query;
+    if(query.startsWith('{atoms(where:{term_id'))return Response.json({data:{atoms:[],triples:[]}});
+    return Response.json({data:{[key(query)]:key(query)==='deposits'&&!query.includes('_gt:')?rows:[]}});
+  }});
+  assert.equal(result.wallet.metrics.positiveDepositVaults,40);assert.equal(result.wallet.metrics.backedTerms,20);
+  assert.equal(result.wallet.metrics.uniqueIndexedTransactions,40,'late December activity must count');
+  assert.match(adaptWalletJourney(result).profile.scope,/activity in 2026 \(UTC\)$/);
 });
