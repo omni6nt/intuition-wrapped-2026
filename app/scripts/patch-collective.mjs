@@ -137,6 +137,11 @@ export function patchCollective(input,assetData,publicUrl,approved) {
    // Newer community members sit just after the first four, so they show on the first page of faces.
    const added=JSON.parse(fs.readFileSync(new URL('./community-additions.json',import.meta.url),'utf8'));
    s=patch(s,"let humanFit=","\nfor(const [k,name,url] of "+JSON.stringify(added)+"){const im=new Image();im.src=url;imgs[k]=im;}\nhumanPeople.splice(4,0,..."+JSON.stringify(added.map(([k,name])=>[k,name]))+");\nlet humanFit=");
+   // Not contributors: take their names and pictures out of the published page entirely.
+   for(const handle of ['McOso_','0xjordy']){
+    const entry=new RegExp('\\["human_'+handle+'", "@'+handle+'"\\](, )?'),picture=new RegExp('"human_'+handle+'": "data:[^"]*"(, )?');
+    for(const part of [entry,picture]){assert.ok(part.test(s),'Missing community face '+handle);s=s.replace(part,'');}
+   }
    const oldColor=s.match(/function color\(t,j\)\{.*?\}function layout\(/s)?.[0];
    assert.ok(oldColor);
    const collectible=oldColor.replace('function color','function collectibleColor').replace('function layout(','');
