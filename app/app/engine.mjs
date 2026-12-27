@@ -15,7 +15,7 @@ export const version = 'wrapped-result/2';
 
 // Phones on mobile data are slow and drop requests. Allow for that, so part of a
 // wallet's history is never silently left out.
-export function graphBudget({ signal, maxRequests = 300, maxMs = 150000, fetcher = fetch } = {}) {
+export function graphBudget({ signal, maxRequests = 3000, maxMs = 150000, fetcher = fetch } = {}) {
   const lifetime = AbortSignal.timeout(maxMs);
   const scope = signal ? AbortSignal.any([signal, lifetime]) : lifetime;
   let used = 0;
@@ -53,7 +53,7 @@ export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cu
   if(useCache&&!fetcher&&hit&&performance.now()-hit.time<TTL) return hit.value;
   const budget=graphBudget({signal,fetcher});
   const bondPromise=fetcher?Promise.resolve(null):readBondingClaims(address,{signal,cutoff});
-  const raw=await retrieveWallet(address,{cutoff,pageSize:100,maxPages:100,strict:true,request:budget.request,signal:budget.signal,onProgress,
+  const raw=await retrieveWallet(address,{cutoff,pageSize:100,maxPages:1000,strict:true,request:budget.request,signal:budget.signal,onProgress,
     resume:useCache&&!fetcher?unfinished.get(key):undefined,
     });
   signal?.throwIfAborted();
@@ -64,7 +64,7 @@ export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cu
   let connections;
   if(wallet.metrics.uniqueTerms>0&&!budget.signal.aborted){
     onProgress({stream:'connections'});
-    try { connections=await retrieveConnections(raw,{request:budget.request,maxTerms:5000,chunkSize:100,pageSize:100,maxPages:200,strict:true}); }
+    try { connections=await retrieveConnections(raw,{request:budget.request,maxTerms:100000,chunkSize:100,pageSize:100,maxPages:2000,strict:true}); }
     catch(error){ connections={coverage:'unavailable',issues:[error.message],edges:[]}; }
   }
   signal?.throwIfAborted();

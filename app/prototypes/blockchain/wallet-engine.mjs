@@ -11,7 +11,7 @@ export function formatTrust(value) {
  const n=BigInt(value), s=n.toString().padStart(19,'0');
  return s.slice(0,-18)+(s.slice(-18).replace(/0+$/,'') ? '.'+s.slice(-18).replace(/0+$/,'') : '');
 }
-export async function retrieveWallet(address,{cutoff='2026-12-17T00:00:00Z',pageSize=50,maxPages=200,request,signal,strict=false,resume,onProgress=()=>{}}={}) {
+export async function retrieveWallet(address,{cutoff='2026-12-17T00:00:00Z',pageSize=50,maxPages=200,rowCap=100000,request,signal,strict=false,resume,onProgress=()=>{}}={}) {
  if(!/^0x[0-9a-f]{40}$/i.test(address)) throw Error('Invalid wallet');
  if(!(Date.parse(cutoff)>Date.parse(START)&&Date.parse(cutoff)<=Date.parse('2027-01-01')&&Date.parse(cutoff)<=Date.now())) throw Error('Invalid cutoff');
  if(!Number.isInteger(pageSize)||pageSize<1||pageSize>100||!Number.isInteger(maxPages)||maxPages<1) throw Error('Invalid pagination');
@@ -22,10 +22,10 @@ export async function retrieveWallet(address,{cutoff='2026-12-17T00:00:00Z',page
   if(prior?.status==='exhausted'){streams[name]=prior;continue;}
   let cursor=prior?.cursor??null, rows=[...(prior?.rows??[])], status='page_cap', pages=prior?.pages??0;
   const seen=new Set(rows.map(row=>row[key].toLowerCase()));
-  if(strict&&rows.length>=3000){streams[name]={rows,status:'history_cap',pages,cursor};continue;}
+  if(strict&&rows.length>=rowCap){streams[name]={rows,status:'history_cap',pages,cursor};continue;}
   try {for(let i=0;i<maxPages;i++) {
    if(signal?.aborted) throw Error('Cancelled');
-   const limit=strict?Math.min(pageSize,3000-rows.length):pageSize;
+   const limit=strict?Math.min(pageSize,rowCap-rows.length):pageSize;
    if(limit===0){status='history_cap';break;}
    const query=`{${name}(where:{${actor}:{_ilike:${JSON.stringify(address)}},created_at:{_gte:${JSON.stringify(START)},_lt:${JSON.stringify(cutoff)}}${cursor===null?'':','+key+':{_gt:'+JSON.stringify(cursor)+'}'}},order_by:{${key}:asc},limit:${limit}){${fields}}}`;
    const result=await request(query); pages++;
@@ -54,7 +54,7 @@ export async function retrieveWallet(address,{cutoff='2026-12-17T00:00:00Z',page
    rows.push(...normalized);
    cursor=last;
    onProgress({stream:name,pages,observed:rows.length});
-   if(strict&&rows.length===3000){status='history_cap';break;}
+   if(strict&&rows.length===rowCap){status='history_cap';break;}
   }}catch(e){status=signal?.aborted?'cancelled':'source_error';streams[name]={rows,status,pages,cursor,detail:e.message};continue;}
   streams[name]={rows,status,pages,cursor};
  }

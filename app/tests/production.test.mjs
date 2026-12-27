@@ -96,7 +96,7 @@ test('strict resumed pagination stops at the 3000-row history cap',async()=>{
     redemptions:{rows:[],status:'exhausted',pages:1},
   }};
   let calls=0;
-  const state=await retrieveWallet(address,{strict:true,resume:prior,request:async q=>{
+  const state=await retrieveWallet(address,{strict:true,rowCap:3000,resume:prior,request:async q=>{
     calls++;
     assert.match(q,/limit:2/);
     return {data:{atoms:terms.slice(2998,3000)}};
