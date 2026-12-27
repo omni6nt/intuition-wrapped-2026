@@ -147,7 +147,20 @@ export function patchCollective(input,assetData,publicUrl,approved) {
    share=patch(share,'x.fillRect(0,850,1080,500);','x.fillRect(0,850,1080,500);\nfragmentEdgeMark(x,0,1030,480,3,.26);');
    // Each community fragment moves on to the next set of faces, so everyone gets a turn.
    share=patch(share,'humanSlots.forEach((v,i)=>portrait(humanPeople[i%humanPeople.length],v,27))','faceStart+=humanSlots.length;humanSlots.forEach((v,i)=>portrait(humanPeople[(faceStart+i)%humanPeople.length],v,27))');
-   s=s.slice(0,a)+approved.watermark+'let faceStart=Math.floor(Math.random()*997);\n'+share+s.slice(b);
+   // The Year in Motion card spells its message out in particles.
+   share=patch(share,'for(let j=0;j<3;j++){x.fillStyle=collectibleColor(t,j);x.beginPath();','if(edition===3)fragmentWords(x,t,["TRUST","THE","PROCESS"]);else for(let j=0;j<3;j++){x.fillStyle=collectibleColor(t,j);x.beginPath();');
+   const fragmentWords=[
+     'function fragmentWords(x,t,words){const m=document.createElement("canvas");m.width=1080;m.height=1350;const g=m.getContext("2d",{willReadFrequently:true});',
+     ' g.fillStyle="#fff";g.textAlign="center";g.textBaseline="middle";',
+     ' const widest=size=>{g.font="700 "+size+"px Space Grotesk, sans-serif";return Math.max(...words.map(word=>g.measureText(word).width))};',
+     ' const size=Math.min(260,260*920/widest(260));widest(size);words.forEach((word,i)=>g.fillText(word,540,580+(i-(words.length-1)/2)*size*1.02));',
+     ' const data=g.getImageData(0,0,1080,1350).data,spots=[];for(let b=0;b<1350;b+=3)for(let a=0;a<1080;a+=3)if(data[(b*1080+a)*4+3]>128)spots.push([a,b]);',
+     ' const count=Math.min(P.length,26000),frac=n=>n-Math.floor(n);',
+     ' for(let j=0;j<3;j++){x.fillStyle=collectibleColor(t,j);x.beginPath();',
+     '  for(let i=j;i<count;i+=3){const p=P[i],spot=spots[Math.floor(frac((i+1)*0.6180339887)*spots.length)];',
+     '   const stray=i%23===0?28:3.4,r=.8+p[7]*1.5;x.rect(spot[0]+(frac((i+1)*0.7548776662)-.5)*stray,spot[1]+(frac((i+1)*0.5698402909)-.5)*stray,r,r)}x.fill()}}',
+     ''].join('\n');
+   s=s.slice(0,a)+approved.watermark+'let faceStart=Math.floor(Math.random()*997);\n'+fragmentWords+share+s.slice(b);
  }
  s=patch(s,"const FRAGMENTS_PUBLIC_URL='';",'const FRAGMENTS_PUBLIC_URL='+JSON.stringify(publicUrl)+';');
  s=patch(s,"FRAGMENTS_PUBLIC_URL||(/^https?:$/.test(location.protocol)?location.origin+location.pathname:'')","FRAGMENTS_PUBLIC_URL");
