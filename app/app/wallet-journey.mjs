@@ -110,15 +110,15 @@ export function installWalletGateway(){
     const clock=performance.now();
     window.beginWalletLoading?.(clock);
     try{
-      const wallet=address?generateWrapped(address,{signal:id.signal,onProgress:({stream})=>{
-        if(request===id) info.textContent='Gathering observed '+stream+' activity.';
+      const wallet=address?generateWrapped(address,{signal:id.signal,onProgress:({stream,waiting})=>{
+        if(request===id) info.textContent=waiting?'The public index is busy. Waiting a moment, then carrying on.':'Gathering observed '+stream+' activity.';
       }}).catch(()=>null):null;
       const result=await wallet; const x=null;
       if(request!==id)return;
       // Never show part of a wallet's year as if it were all of it.
       if(result?.incomplete?.length){
         reopen();
-        error.textContent='The connection dropped before all your activity loaded. Tap again to continue.';
+        error.textContent='Not all your activity loaded. The index may be busy, so give it a minute, then tap again to continue.';
         return;
       }
       const observed=x?.status==='observed'?x:null;
