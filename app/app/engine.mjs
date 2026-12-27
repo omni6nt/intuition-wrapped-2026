@@ -15,7 +15,7 @@ export const version = 'wrapped-result/2';
 
 // Phones on mobile data are slow and drop requests. Allow for that, so part of a
 // wallet's history is never silently left out.
-export function graphBudget({ signal, maxRequests = 100, maxMs = 150000, fetcher = fetch } = {}) {
+export function graphBudget({ signal, maxRequests = 300, maxMs = 150000, fetcher = fetch } = {}) {
   const lifetime = AbortSignal.timeout(maxMs);
   const scope = signal ? AbortSignal.any([signal, lifetime]) : lifetime;
   let used = 0;
@@ -53,7 +53,7 @@ export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cu
   if(useCache&&!fetcher&&hit&&performance.now()-hit.time<TTL) return hit.value;
   const budget=graphBudget({signal,fetcher});
   const bondPromise=fetcher?Promise.resolve(null):readBondingClaims(address,{signal,cutoff});
-  const raw=await retrieveWallet(address,{cutoff,pageSize:100,maxPages:30,strict:true,request:budget.request,signal:budget.signal,onProgress,
+  const raw=await retrieveWallet(address,{cutoff,pageSize:100,maxPages:100,strict:true,request:budget.request,signal:budget.signal,onProgress,
     resume:useCache&&!fetcher?unfinished.get(key):undefined,
     });
   signal?.throwIfAborted();
@@ -64,10 +64,16 @@ export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cu
   let connections;
   if(wallet.metrics.uniqueTerms>0&&!budget.signal.aborted){
     onProgress({stream:'connections'});
-    try { connections=await retrieveConnections(raw,{request:budget.request,maxTerms:500,chunkSize:100,pageSize:100,maxPages:20,strict:true}); }
+    try { connections=await retrieveConnections(raw,{request:budget.request,maxTerms:5000,chunkSize:100,pageSize:100,maxPages:200,strict:true}); }
     catch(error){ connections={coverage:'unavailable',issues:[error.message],edges:[]}; }
   }
   signal?.throwIfAborted();
+  // A dropped connections lookup would show lower figures than the truth. Ask for a retry.
+  // Bad records are not retried, because asking again would return the same ones.
+  if(connections&&(!connections.metrics||connections.issues?.some(issue=>/_lookup: (?!GraphQL error|Invalid)/.test(issue)))){
+    incomplete.push('connections');
+    if(useCache&&!fetcher)unfinished.set(key,raw);
+  }
   const bondClaims=await bondPromise;
   const inputs=personalityInputs({wallet,connections,bond:bondClaims?{reward:{events:bondClaims.events}}:undefined});
   const personality=evaluatePersonality(inputs);

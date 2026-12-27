@@ -145,7 +145,9 @@ export function patchCollective(input,assetData,publicUrl,approved) {
    assert.ok(a>=0&&b>a);
    let share=s.slice(a,b).replace(/\bcolor\(/g,'collectibleColor(');
    share=patch(share,'x.fillRect(0,850,1080,500);','x.fillRect(0,850,1080,500);\nfragmentEdgeMark(x,0,1030,480,3,.26);');
-   s=s.slice(0,a)+approved.watermark+share+s.slice(b);
+   // Each community fragment moves on to the next set of faces, so everyone gets a turn.
+   share=patch(share,'humanSlots.forEach((v,i)=>portrait(humanPeople[i%humanPeople.length],v,27))','faceStart+=humanSlots.length;humanSlots.forEach((v,i)=>portrait(humanPeople[(faceStart+i)%humanPeople.length],v,27))');
+   s=s.slice(0,a)+approved.watermark+'let faceStart=Math.floor(Math.random()*997);\n'+share+s.slice(b);
  }
  s=patch(s,"const FRAGMENTS_PUBLIC_URL='';",'const FRAGMENTS_PUBLIC_URL='+JSON.stringify(publicUrl)+';');
  s=patch(s,"FRAGMENTS_PUBLIC_URL||(/^https?:$/.test(location.protocol)?location.origin+location.pathname:'')","FRAGMENTS_PUBLIC_URL");
