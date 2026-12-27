@@ -1,4 +1,4 @@
-import { classifyBehavior, behavioralAchievements } from './behavioral-identity.mjs';
+import { classifyBehavior, closestIdentity, behavioralAchievements } from './behavioral-identity.mjs';
 import { collectNarrativeMetrics, buildPersonalNarrative } from './personal-narrative.mjs';
 
 import { generateWrapped, walletPattern } from './engine.mjs';
@@ -37,10 +37,15 @@ function adaptJourney(result, social, unavailable = false) {
   const merged = social && w ? combinedDates(activity?.dates, social.activity?.dates) : null;
   const rhythm = merged ?? activity ?? social?.activity;
   const metrics = collectNarrativeMetrics(result, social);
-  const {identity:persona,secondary} = classifyBehavior(metrics);
+  const {identity,secondary} = classifyBehavior(metrics);
+  const leaning = identity ? null : closestIdentity(metrics);
+  const persona = identity ?? leaning;
   const descriptions = {Architect:'You turn ideas into things others can build upon.',Weaver:'You find connections where others see separate pieces.',Believer:'You commit to the process.',Oracle:'Your contributions give others something worth paying attention to.',Connector:'You bring people and ideas closer together.',Signal:'You make sure good ideas do not go unnoticed.',Explorer:'Curiosity takes you beyond the familiar.',Eternal:'You show up in more ways than one.'};
-  const description = descriptions[persona] ?? 'Based on observed public activity.';
+  const description = leaning ? 'Your story is just starting. So far, this is where you lean.' : descriptions[persona] ?? 'Based on observed public activity.';
   const narrative = buildPersonalNarrative(metrics, { persona, secondary, description, badges: behavioralAchievements(metrics) });
+  // Loaded with nothing to count is not the same as failed to load.
+  if (w && (result.connections?.metrics || !w.metrics.uniqueTerms))
+    for (const slide of narrative.slides) if (!slide[3].length) slide[3] = [['Nothing yet', 'In this part of your year']];
   const cutoff = new Date(result?.cutoff ?? social.cutoff).toISOString().slice(0,10);
   const source = w && social ? "Wallet and X" : w ? "Wallet" : "X";
   const scope = "Intuition Wrapped 2026" + (unavailable ? " Other source unavailable." : "");

@@ -42,6 +42,12 @@ export function classifyBehavior(metrics={}){
  const secondary=ranked.slice(1).find(v=>v.score>=.5&&v.score>=primary.score*.75);
  return {version:behavioralVersion,identity:primary?.name??null,secondary:secondary?.name??null,ranked};
 }
+// A quiet wallet clears no threshold. It still gets the identity it leans towards.
+export function closestIdentity(metrics={}){
+ if(!(metrics.wallet?.transactions>0))return null;
+ const [name,score]=Object.entries(sourceScores(metrics).wallet).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];
+ return score>0?name:'Explorer';
+}
 export function behavioralAchievements({wallet:w,social:x}={}){
  return [[w?.atoms,10,'Knowledge Farmer'],[w?.triples,3,'Triple Threat'],[w?.terms,10,'Knowledge Explorer'],[x?.originals,10,'Original Signal'],[x?.replies,20,'Conversation Starter'],[x?.gTrust,10,'gTrust Regular']].filter(([v,t])=>n(v)>=t).map(([, ,label])=>label);
 }
