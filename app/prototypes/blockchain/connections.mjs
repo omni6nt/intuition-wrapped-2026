@@ -18,6 +18,11 @@ function validWindow(cutoff){
   const end=Date.parse(cutoff);
   if(!(end>Date.parse(START)&&end<=Math.min(Date.now(),Date.parse('2027-01-01'))))throw Error('Invalid cutoff');
 }
+// Runs a task over every batch, a few batches at a time.
+async function eachLimited(items,limit,task){
+  let next=0;
+  await Promise.all(Array.from({length:Math.min(limit,items.length)},async()=>{while(next<items.length)await task(items[next++]);}));
+}
 export async function retrieveConnections(history,{request=graphRequest,maxTerms=1000,chunkSize=25,pageSize=50,maxPages=100,strict=false}={}){
   const {address,cutoff,streams}=history;
   if(!addr(address))throw Error('Invalid wallet');
@@ -34,7 +39,7 @@ export async function retrieveConnections(history,{request=graphRequest,maxTerms
   };
   const creators=new Map(),incoming=new Map(),edges=[],issues=[];
   if(owned.size>maxTerms||supported.size>maxTerms)issues.push('term_cap');
-  for(const ids of chunks(supported)){
+  await eachLimited(chunks(supported),4,async ids=>{
     try{
       const result=await request(`{atoms(where:{term_id:{_in:${quote(ids)}}},limit:${ids.length}){term_id creator_id} triples(where:{term_id:{_in:${quote(ids)}}},limit:${ids.length}){term_id creator_id}}`);
       if(result.errors?.length||!Array.isArray(result.data?.atoms)||!Array.isArray(result.data?.triples))throw Error('GraphQL error');
@@ -46,12 +51,12 @@ export async function retrieveConnections(history,{request=graphRequest,maxTerms
         else if(!creators.has(id))creators.set(id,creator);
       }
     }catch(error){issues.push('creator_lookup: '+error.message);}
-  }
+  });
   for(const [id,creator] of creators)if(creator&&creator!==own&&creator!==zero)
     edges.push({kind:'supported_creator_term',termId:id,wallet:creator});
 
   let pages=0;
-  for(const ids of chunks(owned)){
+  await eachLimited(chunks(owned),4,async ids=>{
     let cursor=null,exhausted=false;
     try{
       while(pages<maxPages){
@@ -75,7 +80,7 @@ export async function retrieveConnections(history,{request=graphRequest,maxTerms
       }
     }catch(error){issues.push('incoming_lookup: '+error.message);}
     if(!exhausted)issues.push('incoming_not_exhausted');
-  }
+  });
   const supporters=new Set(),incomingTerms=new Set();
   let assets=0n;
   for(const row of incoming.values()){

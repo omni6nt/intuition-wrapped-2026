@@ -17,12 +17,13 @@ export async function retrieveWallet(address,{cutoff='2026-12-17T00:00:00Z',page
  if(!Number.isInteger(pageSize)||pageSize<1||pageSize>100||!Number.isInteger(maxPages)||maxPages<1) throw Error('Invalid pagination');
  request ??= async query=>{const r=await fetch(GRAPH,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query}),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)});if(!r.ok) throw Error('HTTP '+r.status);return r.json();};
  const streams={};
- for(const [name,[key,actor,fields]] of Object.entries(definitions)) {
+ // The four streams do not depend on each other, so they load at the same time.
+ await Promise.all(Object.entries(definitions).map(async([name,[key,actor,fields]])=>{
   const prior=resume?.address===address&&resume.cutoff===cutoff?resume.streams?.[name]:null;
-  if(prior?.status==='exhausted'){streams[name]=prior;continue;}
+  if(prior?.status==='exhausted'){streams[name]=prior;return;}
   let cursor=prior?.cursor??null, rows=[...(prior?.rows??[])], status='page_cap', pages=prior?.pages??0;
   const seen=new Set(rows.map(row=>row[key].toLowerCase()));
-  if(strict&&rows.length>=rowCap){streams[name]={rows,status:'history_cap',pages,cursor};continue;}
+  if(strict&&rows.length>=rowCap){streams[name]={rows,status:'history_cap',pages,cursor};return;}
   try {for(let i=0;i<maxPages;i++) {
    if(signal?.aborted) throw Error('Cancelled');
    const limit=strict?Math.min(pageSize,rowCap-rows.length):pageSize;
@@ -55,9 +56,11 @@ export async function retrieveWallet(address,{cutoff='2026-12-17T00:00:00Z',page
    cursor=last;
    onProgress({stream:name,pages,observed:rows.length});
    if(strict&&rows.length===rowCap){status='history_cap';break;}
-  }}catch(e){status=signal?.aborted?'cancelled':'source_error';streams[name]={rows,status,pages,cursor,detail:e.message};continue;}
+  }}catch(e){status=signal?.aborted?'cancelled':'source_error';streams[name]={rows,status,pages,cursor,detail:e.message};return;}
   streams[name]={rows,status,pages,cursor};
- }
+ }));
+ // Keep the usual stream order, whichever finished first.
+ for(const name of Object.keys(definitions)){const stream=streams[name];delete streams[name];streams[name]=stream;}
  return {address,cutoff,streams,coverage:Object.values(streams).some(s=>s.rows.length||s.status==='exhausted')?'partial':'unavailable'};
 }
 export function summarizeWallet(history){
