@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {generateWrapped,graphBudget,walletChapters} from '../app/engine.mjs';
 import {readBondingClaims} from '../app/bonding.mjs';
+import {adaptWalletJourney} from '../app/wallet-journey.mjs';
 import {retrieveWallet} from '../prototypes/blockchain/wallet-engine.mjs';
 
 const address='0x'+'a'.repeat(40), tx='0x'+'b'.repeat(64), term='0x'+'c'.repeat(64);
@@ -116,4 +117,29 @@ test('an incomplete zero quantity does not become an on-chain card',async()=>{
   assert.ok(walletChapters(empty).every(chapter=>chapter.id!=='conviction'));
   empty.wallet.streams.deposits.status='exhausted';
   assert.ok(walletChapters(empty).some(chapter=>chapter.id==='conviction'));
+});
+
+test('one damaged record is left out, the rest load, and the visitor is told',async()=>{
+  const h=n=>'0x'+n.toString(16).padStart(64,'0');
+  const rows=Array.from({length:250},(_,i)=>({id:h(i+1)+'-1',sender_id:address,receiver_id:address,term_id:h(i+1),
+    curve_id:i===20||i===150?1:'1',created_at:atom.created_at,transaction_hash:h(i+1),assets_after_fees:'1000000000000000000'}));
+  const load=list=>generateWrapped(address,{fetcher:async(url,options)=>{
+    const query=JSON.parse(options.body).query;
+    if(query.startsWith('{atoms(where:{term_id'))return Response.json({data:{atoms:[],triples:[]}});
+    const after=query.match(/id:\{_gt:"([^"]+)"/)?.[1];
+    return Response.json({data:{[key(query)]:key(query)==='deposits'?list.filter(row=>!after||row.id>after).slice(0,100):[]}});
+  }});
+  const damaged=await load(rows);
+  assert.equal(damaged.wallet.metrics.uniqueIndexedTransactions,248);
+  assert.deepEqual(damaged.issues,[{stream:'deposits',status:'skipped_records',skipped:2}]);
+  const told=adaptWalletJourney(damaged);
+  assert.match(told.scope,/totals may be lower/);assert.match(told.profile.scope,/^Partial wallet/);
+  const clean=adaptWalletJourney(await load(rows.map(row=>({...row,curve_id:'1'}))));
+  assert.doesNotMatch(clean.scope,/lower/);assert.match(clean.profile.scope,/^Wallet/);
+});
+test('a wallet lookup only contacts the graph index',async()=>{
+  const hosts=new Set(),original=globalThis.fetch;
+  globalThis.fetch=async(url,options)=>{hosts.add(new URL(url).host);return Response.json({data:{[key(JSON.parse(options.body).query)]:[]}});};
+  try{await generateWrapped('0x'+'9'.repeat(40),{useCache:false});}finally{globalThis.fetch=original;}
+  assert.deepEqual([...hosts],['mainnet.intuition.sh']);
 });

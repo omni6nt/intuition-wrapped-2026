@@ -2,7 +2,6 @@ import { GRAPH, retrieveWallet, summarizeWallet, formatTrust } from '../prototyp
 import { retrieveConnections } from '../prototypes/blockchain/connections.mjs';
 import { evaluatePersonality, personalityInputs } from '../prototypes/metrics/personality.mjs';
 import { edition } from './edition.mjs';
-import { readBondingClaims } from './bonding.mjs';
 
 export const explorer = 'https://explorer.intuition.systems';
 
@@ -52,7 +51,6 @@ export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cu
   const hit=cache.get(key);
   if(useCache&&!fetcher&&hit&&performance.now()-hit.time<TTL) return hit.value;
   const budget=graphBudget({signal,fetcher});
-  const bondPromise=fetcher?Promise.resolve(null):readBondingClaims(address,{signal,cutoff});
   const raw=await retrieveWallet(address,{cutoff,pageSize:100,maxPages:1000,strict:true,request:budget.request,signal:budget.signal,onProgress,
     resume:useCache&&!fetcher?unfinished.get(key):undefined,
     });
@@ -74,16 +72,15 @@ export async function generateWrapped(value,{signal,onProgress=()=>{},fetcher,cu
     incomplete.push('connections');
     if(useCache&&!fetcher)unfinished.set(key,raw);
   }
-  const bondClaims=await bondPromise;
-  const inputs=personalityInputs({wallet,connections,bond:bondClaims?{reward:{events:bondClaims.events}}:undefined});
+  const inputs=personalityInputs({wallet,connections});
   const personality=evaluatePersonality(inputs);
-  const issues=Object.entries(wallet.streams).filter(([,data])=>data.status!=='exhausted').map(([stream,{status}])=>({stream,status}));
+  const issues=Object.entries(wallet.streams).filter(([,data])=>data.status!=='exhausted'||data.skipped>0).map(([stream,{status,skipped}])=>({stream,status:status==='exhausted'?'skipped_records':status,skipped}));
   if(connections?.issues?.length) issues.push({stream:'connections',status:'partial'});
   const result={
-    version,edition:edition.id,status:bondClaims?'observed':wallet.coverage==='unavailable'?'unavailable':
+    version,edition:edition.id,status:wallet.coverage==='unavailable'?'unavailable':
       wallet.indexedStreamsExhausted&&wallet.metrics.uniqueIndexedTransactions===0?'empty_in_scope':'observed',
-    coverage:bondClaims?'partial':wallet.coverage,source:GRAPH,scope:wallet.scope,cutoff,asOf:new Date().toISOString(),
-    provenance:{source:GRAPH,chainId:1155,requests:budget.used()},incomplete,issues,wallet,connections,bondClaims,inputs,personality,
+    coverage:wallet.coverage,source:GRAPH,scope:wallet.scope,cutoff,asOf:new Date().toISOString(),
+    provenance:{source:GRAPH,chainId:1155,requests:budget.used()},incomplete,issues,wallet,connections,inputs,personality,
   };
   if(useCache&&!fetcher&&result.status==='observed'&&!incomplete.length){
     if(cache.size>=12)cache.delete(cache.keys().next().value);
@@ -112,15 +109,12 @@ export function walletChapters(result) {
   if(active?.activeDays)chapters.push({id:'rhythm',title:'Rhythm',mode:'wave',copy:'One entry per observed transaction, grouped by UTC date.',
     cards:known([combined('Active days',active.activeDays),combined('Longest streak (days)',active.streak),
       active.bestMonth?card('Most active month',active.bestMonth[0]):null]), months:active.months});
-  if(m.netDepositBaseUnits!==null||m.redemptionAssetsBaseUnits!==null||result.bondClaims){
+  if(m.netDepositBaseUnits!==null||m.redemptionAssetsBaseUnits!==null){
     const cards=known([
       count('TRUST deposited after fees','netDepositBaseUnits','deposits'),
       count('TRUST in indexed redemptions','redemptionAssetsBaseUnits','redemptions'),
     ]).map(metric=>({...metric,value:formatTrust(metric.value)}));
     if(v)cards.push(card('Largest observed deposit vault',formatTrust(v.baseUnits)+' TRUST'));
-    if(result.bondClaims)cards.push(card('Observed TrustBonding rewards paid',formatTrust(result.bondClaims.baseUnits)+' TRUST',{
-      href:result.bondClaims.source,qualifier:'Claimant events from October 27 onward · observed lower bound',
-    }));
     if(cards.length)chapters.push({id:'conviction',title:'Conviction',mode:'bond',copy:'Vault flows from the graph index. Annual TrustBonding totals are currently unavailable.',cards});
   }
   if(m.uniqueIndexedTransactions!==null)chapters.push({id:'footprints',title:'Footprints',mode:'path',copy:'Creating, connecting and committing to knowledge on the graph.',cards:known([

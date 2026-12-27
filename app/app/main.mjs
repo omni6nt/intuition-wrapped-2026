@@ -210,7 +210,7 @@ function identity(root){
 function myShare(){
   const m=result.wallet.metrics,p=result.personality;
   const rows=[['Atoms created',m.atomsCreated],['Triples created',m.triplesCreated],['Indexed transactions',m.uniqueIndexedTransactions]].filter(([,value])=>value>0);
-  const detail=rows.map(([label,value])=>value+' '+label.toLowerCase()).join(' · ')||(result.bondClaims?'Observed TrustBonding rewards':'Observed Intuition activity');
+  const detail=rows.map(([label,value])=>value+' '+label.toLowerCase()).join(' · ')||'Observed Intuition activity';
   const base={address:result.wallet.wallet,note:'Observed V1 activity · through December 16, 2026 UTC'};
   const templates=[
     {...base,label:'My 2026 Wrapped',title:'My 2026 Wrapped',detail,mode:'network'},

@@ -34,6 +34,17 @@ function money(value) {
   }
 }
 
+// Good enough for scoring. Displayed amounts keep their exact value.
+function trustNumber(value) {
+  if (value == null) return null;
+
+  try {
+    return Number(formatTrust(value));
+  } catch {
+    return null;
+  }
+}
+
 function engagementMetric(social, field) {
   const metric = social?.engagement?.[field];
 
@@ -75,6 +86,15 @@ export function collectNarrativeMetrics(
       )),
 
       redemptions: money(supported(
+        wallet, 'redemptionAssetsBaseUnits',
+        'redemptions'
+      )),
+
+      depositedTrust: trustNumber(supported(
+        wallet, 'netDepositBaseUnits', 'deposits'
+      )),
+
+      redeemedTrust: trustNumber(supported(
         wallet, 'redemptionAssetsBaseUnits',
         'redemptions'
       )),

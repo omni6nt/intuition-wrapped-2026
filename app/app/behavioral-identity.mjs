@@ -1,5 +1,7 @@
 import { identities } from './identity.mjs';
-export const behavioralVersion='identity-2026.4';
+export const behavioralVersion='identity-2026.5';
+// Every part of Eternal must reach this: about 450 transactions, 90 atoms, 90 triples and 270 vaults.
+export const eternalAt=.9;
 const n=v=>Number.isFinite(v)&&v>=0?v:0;
 const scale=(v,t)=>n(v)/(n(v)+t/2);
 const ratio=(a,b)=>b>0?Math.min(1,a/b):0;
@@ -13,7 +15,11 @@ export function sourceScores(metrics){
  const a=n(w.atoms),t=n(w.triples),tx=n(w.transactions),terms=n(w.terms),v=n(w.vaults),c=n(w.creators),d=n(w.depositors),s=n(w.supportedCreations),created=a+t;
  W.Architect=scale(a,20);
  W.Weaver=scale(t,20);
- W.Believer=avg(scale(v,60),known(w.terms)&&terms>0?ratio(v,terms):null);
+ // Both parts must be strong: many vaults, and most of what you touched backed with TRUST.
+ // The amount does not matter, so a big wallet has no advantage. Withdrawing lowers it by a
+ // fifth at most, because that TRUST can include gains or deposits from before 2026.
+ const put=n(w.depositedTrust),withdrawn=put>0?Math.min(1,n(w.redeemedTrust)/put):0;
+ W.Believer=known(w.terms)&&terms>0?scale(v,60)*ratio(v,terms)*(1-.2*withdrawn):0;
  W.Oracle=mean(scale(d,20),scale(s?d/s:0,1));
  W.Connector=avg(known(w.creators)?scale(c,30):null,known(w.depositors)?scale(d,30):null);
  W.Signal=avg(scale(s,30),created?ratio(s,created):null);
@@ -38,6 +44,10 @@ export function sourceScores(metrics){
 export function classifyBehavior(metrics={}){
  const {wallet,social}=sourceScores(metrics);
  const ranked=identities.map(name=>({name,score:metrics.wallet&&metrics.social?(wallet[name]&&social[name]?mean(wallet[name],social[name]):Math.max(wallet[name],social[name])):metrics.wallet?wallet[name]:social[name],wallet:wallet[name],social:social[name]})).filter(v=>v.score>=.35&&(v.wallet>=.5||v.social>=.5)).sort((a,b)=>b.score-a.score||Math.min(b.wallet,b.social)-Math.min(a.wallet,a.social)||a.name.localeCompare(b.name));
+ // Eternal is the lowest of its parts, so it could never outrank Architect or Weaver on
+ // score alone. A wallet that is strong in every part gets it first.
+ const eternal=ranked.findIndex(v=>v.name==='Eternal'&&v.score>=eternalAt);
+ if(eternal>0)ranked.unshift(...ranked.splice(eternal,1));
  const primary=ranked[0];
  const secondary=ranked.slice(1).find(v=>v.score>=.5&&v.score>=primary.score*.75);
  return {version:behavioralVersion,identity:primary?.name??null,secondary:secondary?.name??null,ranked};

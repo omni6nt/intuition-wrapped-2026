@@ -47,9 +47,11 @@ function adaptJourney(result, social, unavailable = false) {
   if (w && (result.connections?.metrics || !w.metrics.uniqueTerms))
     for (const slide of narrative.slides) if (!slide[3].length) slide[3] = [['Nothing yet', 'In this part of your year']];
   const cutoff = new Date(result?.cutoff ?? social.cutoff).toISOString().slice(0,10);
+  // Loading stopped early or left records out. Say so instead of passing it off as the full year.
+  const partial = Boolean(w && result.issues?.length);
   const source = w && social ? "Wallet and X" : w ? "Wallet" : "X";
-  const scope = "Intuition Wrapped 2026" + (unavailable ? " Other source unavailable." : "");
-  return { address: w?.wallet, persona, secondary, scope, standout: narrative.standout, months: Array.from({length:12}, (_,i) => rhythm?.months?.["2026-"+String(i+1).padStart(2,"0")] ?? null), slides: narrative.slides, profile: { id: social?.handle ?? w?.wallet, metrics: narrative.metrics, badges: narrative.badges, identity: persona?.toLowerCase() ?? null, secondary, line: description, scope: source + " activity before " + cutoff + " UTC" } };
+  const scope = "Intuition Wrapped 2026" + (unavailable ? " Other source unavailable." : "") + (partial ? " · Some records could not be read, so totals may be lower than your real activity." : "");
+  return { address: w?.wallet, persona, secondary, scope, standout: narrative.standout, months: Array.from({length:12}, (_,i) => rhythm?.months?.["2026-"+String(i+1).padStart(2,"0")] ?? null), slides: narrative.slides, profile: { id: social?.handle ?? w?.wallet, metrics: narrative.metrics, badges: narrative.badges, identity: persona?.toLowerCase() ?? null, secondary, line: description, scope: (partial ? "Partial " + source.toLowerCase() : source) + " activity before " + cutoff + " UTC" } };
 }
 export function adaptWalletJourney(result, { socialUnavailable = false, social = null } = {}) {
   if (result?.status !== "observed") return null;

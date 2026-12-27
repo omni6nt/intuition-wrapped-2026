@@ -27,5 +27,5 @@ if(domain){
   await writeFile(path,input.replace("publicUrl: ''",'publicUrl: '+JSON.stringify(url.href)),'utf8');
 }
 await writeFile(new URL('_headers',dist),
-  '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: geolocation=(), microphone=(), camera=()\n  Content-Security-Policy: default-src \'self\'; img-src \'self\' data: blob:; style-src \'self\' \'unsafe-inline\'; script-src \'self\'; font-src \'self\'; connect-src \'self\' https://mainnet.intuition.sh https://explorer.intuition.systems; frame-ancestors \'none\'; base-uri \'self\'; form-action \'self\'\n');
+  '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: geolocation=(), microphone=(), camera=()\n  Content-Security-Policy: default-src \'self\'; img-src \'self\' data: blob:; style-src \'self\' \'unsafe-inline\'; script-src \'self\'; font-src \'self\'; connect-src \'self\' https://mainnet.intuition.sh; frame-ancestors \'none\'; base-uri \'self\'; form-action \'self\'\n');
 console.log('Static build complete. Approved assets match SHA-256 manifest. Top-level files: '+(await readdir(dist)).join(', '));
