@@ -6,8 +6,7 @@ if(toggle){
   const loopStart=3.436553,loopEnd=52.720091;
   const url=new URL('../audio/intuition_soundtrack.mp3',import.meta.url);
   let context=null,ready=null;
-  let playing=false,pending=false,pausedByUser=false;
-  try{pausedByUser=localStorage.getItem('wrapped-sound')==='off';}catch{}
+  let playing=false,pending=false;
   const paint=()=>{
     toggle.dataset.playing=String(playing);
     toggle.dataset.pending=String(pending);
@@ -34,19 +33,15 @@ if(toggle){
       const resumed=context.resume();
       ready||=load().catch(error=>{ready=null;throw error;});
       await Promise.all([resumed,ready]);
-      playing=true;pausedByUser=false;try{localStorage.setItem('wrapped-sound','on');}catch{}
+      playing=true;
     }
     catch{playing=false;}
     finally{pending=false;paint();}
   }
   function stop(){
-    pausedByUser=true;void context?.suspend();playing=false;pending=false;try{localStorage.setItem('wrapped-sound','off');}catch{}paint();
+    void context?.suspend();playing=false;pending=false;paint();
   }
   toggle.addEventListener('click',()=>playing?stop():start());
-  document.addEventListener('click',event=>{
-    if(event.target instanceof Element&&event.target.closest('#sound-toggle'))return;
-    if(!pausedByUser&&!playing)void start();
-  },{capture:true});
   paint();
 }
 }

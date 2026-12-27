@@ -11,7 +11,7 @@ An independent community look back at Intuition's 2026, built by [@omni6nt](http
 
 ## Your data
 
-The address you enter is sent from your browser to Intuition's public graph index and explorer. Results stay in the page's memory, and share images are made on your device. Full details, including reporting dates and limits, are in [Methodology & privacy](https://intuition-wrapped-2026.vercel.app/methodology.html).
+The address you enter is sent from your browser to Intuition's public graph index. Results stay in the page's memory, and share images are made on your device. Full details, including reporting dates and limits, are in [Methodology & privacy](https://intuition-wrapped-2026.vercel.app/methodology.html).
 
 This is a partial-year edition: figures are snapshots taken in December 2026.
 

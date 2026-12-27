@@ -48,7 +48,7 @@ try {
         finally { $stream.Dispose() }
         if ($actual -ne $expected) { throw "Extracted bytes differ for $relative" }
     }
-    foreach ($need in 'OVERNIGHT-PROGRESS.md','SCENE-REGRESSION.md','LAUNCH-CHECKLIST.md','preview-server.mjs','backup/Intuition-Wrapped-Collective-V47.html','backup/overnight-source.bundle','app/dist/index.html','app/dist/collective-preview.html','app/dist/_headers','evidence/baseline-manifest.json','acceptance/VISUAL-COMPARISON.html','acceptance/X-INTEGRATION.md','acceptance/PHYSICAL-DEVICE-TEST.md','acceptance/automated-tests.txt','acceptance/revision-browser-results.json','acceptance/personal-layout-results.json','acceptance/visual/year-in-motion-complete.mp4','acceptance/visual/collective-complete.mp4','acceptance/visual/personal-live-wallet-complete.mp4','validation/checksums.sha256') {
+    foreach ($need in 'preview-server.mjs','backup/Intuition-Wrapped-Collective-V47.html','backup/overnight-source.bundle','app/dist/index.html','app/dist/collective-preview.html','app/dist/_headers','evidence/baseline-manifest.json','acceptance/VISUAL-COMPARISON.html','acceptance/X-INTEGRATION.md','acceptance/PHYSICAL-DEVICE-TEST.md','acceptance/automated-tests.txt','acceptance/revision-browser-results.json','acceptance/personal-layout-results.json','acceptance/visual/year-in-motion-complete.mp4','acceptance/visual/collective-complete.mp4','acceptance/visual/personal-live-wallet-complete.mp4','validation/checksums.sha256') {
         if (!$seen.Contains($need)) { throw "Missing handover item $need" }
     }
 } finally { $verify.Dispose() }

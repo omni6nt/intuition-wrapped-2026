@@ -208,7 +208,7 @@ export function buildPersonalNarrative(
 
   const conviction = rows(
     [w?.deposits, 'Deposits after fees'],
-    [w?.redemptions, 'Indexed redemptions'],
+    [w?.redemptions, 'Withdrawn'],
     [w?.vaults, 'Vaults supported'],
     [x?.gTrust, 'Posts containing gTrust'],
     [x?.threeThree, 'Posts containing (3,3)'],
@@ -261,7 +261,7 @@ export function buildPersonalNarrative(
     slides: [
       [
         'Journey',
-        'Every signal leaves a trace.',
+        'Your year on Intuition.',
         combined
           ? 'Two perspectives on your observed year.'
           : w

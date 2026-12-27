@@ -171,7 +171,7 @@ export function patchWallet(scripts,publicUrl){
     "await document.fonts.ready;",
     "if(profile()?.identity){for(let attempt=0;attempt<7;attempt++){if(revision!==studioRevision||!$('studio').open)return;try{if(capture())break;}catch{}await new Promise(resolve=>setTimeout(resolve,150));}}",
     "if(revision!==studioRevision||!$('studio').open)return;ready=true;drawCard();$('download').disabled=$('post').disabled=false;",
-    "$('status').textContent=profile()?.identity&&!snapshot?'The verified statistics are available. This browser could not capture the sculpture.':'';}",
+    "$('status').textContent=profile()?.identity&&!snapshot?'This browser could not show the 3D sculpture, so your card uses simpler artwork.':'';}",
     ''
   ].join('\n'));
 

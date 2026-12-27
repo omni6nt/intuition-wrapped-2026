@@ -9,6 +9,7 @@ import {deriveNigeria} from '../app/release-artwork.mjs';
 import {patchWallet,patchWalletMarkup,patchPersonalSharing} from './patch-wallet.mjs';
 import {patchCollective} from './patch-collective.mjs';
 import {approvedReference} from './approved-reference.mjs';
+import {removeFaces,removedFaces} from './removed-faces.mjs';
 import {patchMobile} from './patch-mobile.mjs';
 import {patchCosmic} from './production-theme.mjs';
 import {patchIntroScript,patchLandingMarkup,removeSkipInertReferences} from './patch-landing.mjs';
@@ -77,7 +78,9 @@ for(const i of [6,7]){
  scripts[i]=imports+"\nif(document.querySelector('#journey').dataset.graphics!=='unavailable'){try{\n"+body+"\n}catch(error){document.querySelector('#journey').dataset.graphics='unavailable';console.warn('Personal WebGL artwork unavailable',error.message);}}";
 }
 patchCosmic(scripts);
-approved.humanity=approved.humanity.replace(/,\s*\["human_AbdurhamanNur",\s*"@AbdurhamanNur"\]/g,"").replace(/,\s*"human_AbdurhamanNur":\s*"[^"]*"/g,"");
+const faces=removeFaces(approved.humanity);
+assert.ok(faces.names===removedFaces.size&&faces.pictures===removedFaces.size,'A removed community face was not found');
+approved.humanity=faces.source;
 const collective=patchCollective(scripts[14],assetData,publicUrl,approved);
 scripts[14]=removeSkipInertReferences(collective.script)
  .replaceAll("$('skip').inert=true;",'')

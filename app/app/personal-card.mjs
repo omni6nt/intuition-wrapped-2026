@@ -16,6 +16,22 @@ export function shortIdentifier(value=''){
  if(/^0x[0-9a-f]{40}$/i.test(value))return value.slice(0,8)+'…'+value.slice(-4);
  return /^@?[a-z0-9_]{1,15}$/i.test(value)?'@'+value.replace(/^@/,''):'';
 }
+// Drawn when the browser cannot supply the sculpture, so the card is never left empty.
+function paintFallback(c,rng,core,highlight,blue){
+ const cx=540,cy=478,inks=[core,highlight,blue];
+ for(let i=0;i<15000;i++){
+  const ring=i%5, angle=rng()*Math.PI*2, tilt=ring*Math.PI/5;
+  let x,y;
+  if(i%3===0){const r=112*Math.sqrt(rng());x=Math.cos(angle)*r;y=Math.sin(angle)*r;}
+  else{
+   const r=292+(rng()+rng()-1)*13, a=Math.cos(angle)*r, b=Math.sin(angle)*r*.36;
+   x=a*Math.cos(tilt)-b*Math.sin(tilt);y=a*Math.sin(tilt)+b*Math.cos(tilt);
+  }
+  c.globalAlpha=.3+rng()*.6;c.fillStyle=inks[i%7===0?1:i%2?0:2];
+  const size=.8+rng()*1.7;c.fillRect(cx+x,cy+y,size,size);
+ }
+ c.globalAlpha=1;
+}
 export function paintPersonalCard(canvas,profile,snapshot,choice,mark){
  const [name,core,highlight,blue]=palettes[choice]??palettes[0];
  canvas.width=cardSize.width;canvas.height=cardSize.height;
@@ -52,7 +68,7 @@ export function paintPersonalCard(canvas,profile,snapshot,choice,mark){
   const layer=tint.getContext('2d');layer.drawImage(snapshot,0,0);
   layer.globalCompositeOperation='source-atop';layer.fillStyle=highlight+'70';layer.fillRect(0,0,tint.width,tint.height);
   c.globalAlpha=.38;c.globalCompositeOperation='screen';c.drawImage(tint,x,y,w,h);c.globalCompositeOperation='source-over';c.globalAlpha=1;
- }
+ }else paintFallback(c,rng,core,highlight,blue);
  const identity=profile.identity?'The '+profile.identity[0].toUpperCase()+profile.identity.slice(1):'My year on Intuition';
  text(identity,72,940,100,944,ink,700);
  text(profile.line??'',74,986,29,936,'#d0cfda');

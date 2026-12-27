@@ -1,5 +1,3 @@
-# Intuition Wrapped 2026 continuation
+# Intuition Wrapped 2026
 
-Use `HANDOVER.md` for commands, `PROJECT-STATUS.md` for verified state, and `LAUNCH.md` for launch gates. `Final-Production` is the working source, and `acceptance-baseline` preserves the prior source. Keep approved UI, data, typography, palettes, share cards, and animations unchanged unless the owner requests a specific correction. Prefer targeted validation. Keep all live credentials in the ignored `.env.local`, never in chat, source, logs, build output, or archives.
-
-Wallet and collective remain independent. Social retrieval uses designated, expressly confirmed free-only accounts with verified budgets. Fail closed on missing billing evidence. Never add payment details, upgrades, paid credits, or auto-refill. The public build uses the wallet-only fallback and must be deployed from the authenticated Vercel Hobby project. The approved trophy stays intact in source and local preview. The hosted build uses a generic gold particle football because the official likeness is uncleared.
+See `README.md` for the layout and the build, and `IDENTITY-CLASSIFICATION.md` for scoring. Keep approved artwork, data, typography, palettes and animations unchanged unless the owner asks for a specific change. Keep credentials out of source, logs and build output. The published football is generic because the official trophy likeness is uncleared.

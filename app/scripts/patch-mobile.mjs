@@ -64,6 +64,7 @@ const polish=`<style>
 .cy-rings{display:none;width:100%;height:min(52dvh,360px);place-items:center}
 #cy-preview:not([src]):not([data-failed])+.cy-rings{display:grid}
 .cy-rings canvas{position:static!important;inset:auto!important;width:150px!important;height:150px!important;margin:0;opacity:1;transform:none}
+@media(hover:hover){#gateway .dismiss:focus-visible,#gathering .dismiss:focus-visible,#cy-exit:focus-visible,#cy-close-share:focus-visible,#studio #studio-close:focus-visible,#jexit:focus-visible,#sound-toggle:focus-visible{outline:2px solid #c5b5ff!important;outline-offset:2px!important}}
 </style>`;
 const rings='<div class="cy-rings" role="img" aria-label="Preparing your artwork"><canvas width="300" height="300"></canvas></div>';
 
@@ -77,6 +78,8 @@ export function patchMobile(html){
   html=swap(html,'.then(m=>m.installWalletGateway())',".then(m=>m.installWalletGateway()).then(()=>window.wrappedReady('my'))");
   html=swap(html,"err.textContent='Wallet lookup is unavailable. Open the local site over HTTP and retry.';};","err.textContent='Wallet lookup is unavailable. Open the local site over HTTP and retry.';};window.wrappedReady('my');");
   html=swap(html,'open()},true);',"open()},true);window.wrappedReady('our');");
+
+  html=swap(html,'aria-label="Journey demonstration"','aria-label="My Wrapped"');
 
   html=swap(html,"#gathering:not([hidden]),#journey:not([hidden])')){requestAnimationFrame(frame)","#gathering:not([hidden]),#journey:not([hidden]),#collective:not([hidden])')){requestAnimationFrame(frame)");
   html=swap(html,'function draw(ms){let t=reduced?0:ms*.001;x.clearRect',"function draw(ms){if(document.querySelector('#collective:not([hidden])')){requestAnimationFrame(draw);return}let t=reduced?0:ms*.001;x.setTransform(d,0,0,d,0,0);x.clearRect");

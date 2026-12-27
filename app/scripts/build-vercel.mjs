@@ -41,12 +41,26 @@ function publicFootball(html){
 `;
  return html.slice(0,start)+render+html.slice(end);
 }
+// Pictures inside the page made every visitor download all of them before anything ran.
+// Publish them as separate files, named by content so browsers can keep them.
+async function moveImages(html){
+ const saved=new Map();
+ for(const [url,type,data] of html.matchAll(/data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]{2000,})/g)){
+  if(saved.has(url))continue;
+  const bytes=Buffer.from(data,'base64');
+  const name='media/'+createHash('sha256').update(bytes).digest('hex').slice(0,20)+'.'+(type==='jpeg'?'jpg':type);
+  const target=new URL(name,staticRoot);
+  await mkdir(new URL('./',target),{recursive:true});await writeFile(target,bytes);
+  saved.set(url,'./'+name);
+ }
+ return html.replace(/data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]{2000,}/g,url=>saved.get(url));
+}
 let publishedHTML;
 for(const name of files){
  const target=new URL(name,staticRoot);
  await mkdir(new URL(name.endsWith('/')?'./..':'./',target),{recursive:true});
  if(name==='index.html'||name==='collective-preview.html'){
-  publishedHTML=publicFootball(await readFile(new URL(name,dist),'utf8'));
+  publishedHTML=await moveImages(publicFootball(await readFile(new URL(name,dist),'utf8')));
   await writeFile(target,publishedHTML);
  }else await cp(new URL(name,dist),target,{recursive:true});
 }
@@ -61,6 +75,7 @@ const config={version:3,routes:[
  {src:'^/(?:index\\.html|collective-preview\\.html)?$',headers:{...common,'Content-Security-Policy':header},continue:true},
  {src:'^/methodology\\.html$',headers:{...common,'Content-Security-Policy':"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'"},continue:true},
  {src:'^/.*$',headers:common,continue:true},
+ {src:'^/media/.*$',headers:{'Cache-Control':'public, max-age=31536000, immutable'},continue:true},
  {handle:'filesystem'},
  {src:'^/$',dest:'/index.html'},
 ]};
