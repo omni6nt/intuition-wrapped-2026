@@ -1,0 +1,10 @@
+{
+  "cutoff": "2027-01-01T00:00:00Z",
+  "collectedAt": "2027-01-01T17:59:27.821Z",
+  "atoms": 104951,
+  "triples": 226693,
+  "wallets": 3557,
+  "predicates": 717,
+  "lockedTrust": 27.41,
+  "claimedTrust": 48.59
+}
