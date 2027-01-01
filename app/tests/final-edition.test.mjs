@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {edition} from '../app/edition.mjs';
-import {collect,december} from '../scripts/final-figures.mjs';
+import {collect,december,post} from '../scripts/final-figures.mjs';
 import {finalFigures,markDraft,patchFinalFigures} from '../scripts/final-edition.mjs';
 
 const cutoff=edition.cutoff,after=Date.parse(cutoff)+1;
@@ -41,4 +41,27 @@ test('figures cover exactly 2026 and count each claim once',async()=>{
 });
 test('collection stops while the index is behind the cutoff',async()=>{
  await assert.rejects(collect(cutoff,{send:send({behind:true})}),/no records after/);
+});
+
+test('an interrupted collection carries on and reaches the same totals',async()=>{
+ const whole=await collect(cutoff,{send:send()});
+ let state=null,asked=[];
+ const narrow=stop=>async(url,body)=>{
+  if(body.method==='eth_getLogs'&&stop)throw Object.assign(Error('HTTP 429'),{refused:true});
+  if(body.method==='eth_getLogs')asked.push(Number(body.params[0].fromBlock));
+  return send()(url,body);
+ };
+ await assert.rejects(collect(cutoff,{send:narrow(true),save:async value=>{state=value;}}),/429/);
+ assert.equal(state,null);
+ const resumed=await collect(cutoff,{send:narrow(false),saved:{cutoff,from:100,to:464,next:300,total:String(10n**24n)}});
+ assert.deepEqual(resumed,whole);assert.deepEqual(asked,[300]);
+ asked=[];
+ await collect(cutoff,{send:narrow(false),saved:{cutoff:'2026-12-20T00:00:00Z',from:1,to:2,next:2,total:'5'}});
+ assert.deepEqual(asked,[100],'progress for another cutoff is ignored');
+});
+test('a refused request waits and then succeeds',async()=>{
+ let calls=0;const waits=[];
+ const out=await post('https://example.com/',{},{gap:0,delays:[1,1],onWait:(...row)=>waits.push(row[1]),fetcher:async()=>++calls<3?new Response('',{status:429}):Response.json({ok:true})});
+ assert.deepEqual(out,{ok:true});assert.deepEqual(waits,['HTTP 429','HTTP 429']);
+ await assert.rejects(post('https://example.com/',{},{gap:0,delays:[],fetcher:async()=>new Response('',{status:429})}),error=>error.refused===true);
 });
